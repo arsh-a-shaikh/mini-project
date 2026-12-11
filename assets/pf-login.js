@@ -1,0 +1,156 @@
+{
+  // Demo sign-in. It chooses which tabs show; it does not protect the data: anyone who can open the dashboard can
+  // read every dataset. Admin sees every tab; user sees Plant energy and Forecast results.
+  // Changed usernames and passwords are kept in this browser only (localStorage), the password as a salted SHA-256
+  // hash. "Reset to the default accounts" on the sign-in screen removes them.
+  // Outside a drawing this script only listens and sets hidden, class, value and disabled, as the page's rule requires.
+  const DEFAULTS = { admin: { name: 'admin', pass: 'solar-admin' }, user: { name: 'user', pass: 'solar-user' } };
+  const USER_TABS = ['energy', 'results'];
+  const KEY = 'pf-demo-role', ACC_KEY = 'pf-demo-accounts';
+  const NAME_OK = /^[A-Za-z0-9._-]{3,32}$/;
+  const q = (sel) => Array.from(document.querySelectorAll('.pf ' + sel));
+  const val = (sel) => ((q(sel)[0] || {}).value || '');
+  const show = (sel, on) => { for (const el of q(sel)) el.hidden = !on; };
+  const session = {
+    get() { try { return sessionStorage.getItem(KEY); } catch (e) { return null; } },
+    set(v) { try { if (v) sessionStorage.setItem(KEY, v); else sessionStorage.removeItem(KEY); } catch (e) { /* sign-in lasts until reload */ } },
+  };
+  // accounts changed in this browser: { admin?: {name, salt, hash}, user?: {name, salt, hash} }
+  const saved = {
+    get() { try { const v = JSON.parse(localStorage.getItem(ACC_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } },
+    set(v) { try { localStorage.setItem(ACC_KEY, JSON.stringify(v)); return true; } catch (e) { return false; } },
+    clear() { try { localStorage.removeItem(ACC_KEY); return true; } catch (e) { return false; } },
+  };
+  const hex = (buf) => Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
+  const sha256 = async (text) => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+  const newSalt = () => hex(crypto.getRandomValues(new Uint8Array(16)));
+  const nameOf = (role) => { const s = saved.get()[role]; return s && s.name ? s.name : DEFAULTS[role].name; };
+  const check = async (role, name, pass) => {
+    if (name.trim().toLowerCase() !== nameOf(role).toLowerCase()) return false;
+    const s = saved.get()[role];
+    if (s && s.hash && s.salt) return (await sha256(s.salt + ':' + pass)) === s.hash;
+    return pass === DEFAULTS[role].pass;
+  };
+  let current = null;   // the role signed in now
+
+  // ---------- sign-in screen
+  const pick = () => { const r = q('input[name="pf-role-pick"]').find((i) => i.checked); return r ? r.value : 'admin'; };
+  const loginMsg = (id) => { for (const e of q('.pf-login-err, .pf-login-ok')) e.hidden = e.id !== id; };
+  const syncPick = () => {
+    const role = pick();
+    for (const el of q('[data-for-role]')) el.hidden = el.dataset.forRole !== role;
+    for (const lab of q('.pf-seg label')) { const i = lab.querySelector('input'); lab.classList.toggle('is-on', !!(i && i.checked)); }
+  };
+  const syncChangedNote = () => { const s = saved.get(); show('#login-changed', !!(s.admin || s.user)); };
+
+  const enter = (role) => {
+    current = role;
+    show('#login', false);
+    for (const el of q('#pf-app')) {
+      el.hidden = false;
+      el.classList.toggle('pf-role-user', role === 'user');
+      el.classList.toggle('pf-role-admin', role === 'admin');
+    }
+    for (const t of q('.pf-tab')) t.hidden = role === 'user' && !USER_TABS.includes(t.dataset.tab);
+    for (const el of q('[data-signed-in]')) el.hidden = el.dataset.signedIn !== role;
+    closeAccount();
+    // a user must not land on a tab they cannot see (for example from a copied link)
+    const cur = q('.pf-tab').find((t) => t.getAttribute('aria-selected') === 'true');
+    if (role === 'user' && (!cur || !USER_TABS.includes(cur.dataset.tab))) {
+      const e = q('.pf-tab[data-tab="energy"]')[0];
+      if (e) e.click();
+    }
+    session.set(role);
+  };
+  const leave = () => {
+    current = null;
+    closeAccount();
+    show('#pf-app', false);
+    show('#login', true);
+    for (const el of q('#pf-login-pass')) el.value = '';
+    loginMsg(null);
+    syncChangedNote();
+    session.set(null);
+    for (const el of q('#pf-login-name')) el.focus();
+  };
+
+  for (const f of q('#login-form')) {
+    f.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const role = pick(), name = val('#pf-login-name'), pass = val('#pf-login-pass');
+      for (const b of q('#pf-login-go')) b.disabled = true;
+      try {
+        if (await check(role, name, pass)) { loginMsg(null); for (const el of q('#pf-login-pass')) el.value = ''; enter(role); return; }
+        loginMsg((await check(role === 'admin' ? 'user' : 'admin', name, pass)) ? 'err-other' : 'err-wrong');
+      } finally { for (const b of q('#pf-login-go')) b.disabled = false; }
+    });
+  }
+  // a failed clear means storage is blocked, so nothing was ever saved and the defaults already apply
+  for (const b of q('#pf-login-reset')) b.addEventListener('click', () => { saved.clear(); loginMsg('login-reset-ok'); syncChangedNote(); });
+
+  // ---------- change username or password (signed in)
+  const accRole = () => {
+    if (current !== 'admin') return 'user';
+    const r = q('input[name="pf-acc-role"]').find((i) => i.checked);
+    return r ? r.value : 'admin';
+  };
+  const accMsg = (id) => { for (const e of q('.pf-acc-msg')) e.hidden = e.id !== id; };
+  const syncAcc = () => {
+    const role = accRole();
+    for (const el of q('#pf-acc-name')) el.value = nameOf(role);
+    for (const el of q('[data-acc-for]')) el.hidden = el.dataset.accFor !== role;
+    for (const lab of q('.pf-acc-seg label')) { const i = lab.querySelector('input'); lab.classList.toggle('is-on', !!(i && i.checked)); }
+  };
+  const openAccount = () => {
+    show('#account', true);
+    show('#acc-choose', current === 'admin');
+    for (const i of q('#pf-acc-role-admin')) i.checked = true;
+    for (const el of q('#pf-acc-cur, #pf-acc-new, #pf-acc-new2')) el.value = '';
+    accMsg(null);
+    syncAcc();
+    for (const el of q('#pf-acc-cur')) el.focus();
+  };
+  function closeAccount() {
+    show('#account', false);
+    for (const el of q('#pf-acc-cur, #pf-acc-new, #pf-acc-new2')) el.value = '';
+  }
+
+  for (const f of q('#account-form')) {
+    f.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (!current) return;
+      const role = accRole(), other = role === 'admin' ? 'user' : 'admin';
+      const cur = val('#pf-acc-cur'), name = val('#pf-acc-name').trim(), p1 = val('#pf-acc-new'), p2 = val('#pf-acc-new2');
+      // the signed-in person proves who they are with their own current password
+      if (!(await check(current, nameOf(current), cur))) return accMsg('acc-err-cur');
+      if (!NAME_OK.test(name)) return accMsg('acc-err-name');
+      if (name.toLowerCase() === nameOf(other).toLowerCase()) return accMsg('acc-err-taken');
+      const nameChanged = name !== nameOf(role);
+      if (!nameChanged && !p1) return accMsg('acc-err-none');
+      if (p1 && p1.length < 8) return accMsg('acc-err-short');
+      if (p1 !== p2) return accMsg('acc-err-match');
+      const all = saved.get();
+      const prev = all[role];
+      let entry;
+      if (p1) { const salt = newSalt(); entry = { name, salt, hash: await sha256(salt + ':' + p1) }; }
+      else if (prev && prev.hash) entry = Object.assign({}, prev, { name });
+      else { const salt = newSalt(); entry = { name, salt, hash: await sha256(salt + ':' + DEFAULTS[role].pass) }; }
+      all[role] = entry;
+      if (!saved.set(all)) return accMsg('acc-err-store');
+      for (const el of q('#pf-acc-cur, #pf-acc-new, #pf-acc-new2')) el.value = '';
+      accMsg(role === 'admin' ? 'acc-ok-admin' : 'acc-ok-user');
+    });
+  }
+  for (const i of q('input[name="pf-role-pick"]')) i.addEventListener('change', () => { syncPick(); loginMsg(null); });
+  for (const i of q('input[name="pf-acc-role"]')) i.addEventListener('change', () => { syncAcc(); accMsg(null); });
+  for (const i of q('#pf-login-name, #pf-login-pass')) i.addEventListener('input', () => loginMsg(null));
+  for (const i of q('#pf-acc-cur, #pf-acc-name, #pf-acc-new, #pf-acc-new2')) i.addEventListener('input', () => accMsg(null));
+  for (const b of q('#pf-signout')) b.addEventListener('click', leave);
+  for (const b of q('#pf-account-open')) b.addEventListener('click', openAccount);
+  for (const b of q('#pf-acc-cancel')) b.addEventListener('click', closeAccount);
+
+  syncPick();
+  syncChangedNote();
+  const role0 = session.get();
+  if (role0 && DEFAULTS[role0]) enter(role0);
+}

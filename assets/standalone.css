@@ -1,0 +1,29 @@
+:root {
+  --color-fg: #1c1a30; --color-fg-muted: #625d70; --color-bg: #fff9f0; --color-panel: #ffffff; --color-border-line: #efe3cf;
+  --font-anthropic-sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-anthropic-serif: Georgia, "Times New Roman", serif;
+  --cds-font-size-caption: 13px; --cds-font-size-body: 16px; --cds-font-size-heading: 20px; --cds-font-weight-medium: 600;
+  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 16px; --cds-gap-lg: 24px; --cds-gap-xl: 32px;
+  --cds-pad-xs: 4px; --cds-pad-sm: 8px; --cds-pad-md: 12px; --cds-pad-lg: 16px; --cds-pad-xl: 24px; --cds-radius: 10px;
+  --cds-chart-muted: #b9b3a8; --cds-chart-grid: #efe8dc; --cds-chart-axis: #cfc6b6; --cds-chart-reference: #8f887b;
+  --cds-chart-status-critical: #dc3c3d; --cds-chart-status-good: #0aac23; --cds-text-secondary: #625d70;
+  --cds-surface-popover: #ffffff; --cds-border: rgba(28,26,48,0.12); --cds-shadow-popover: 0 4px 14px rgba(28,26,48,0.14);
+  --sa-skel-a: #f4ede2; --sa-skel-b: #ebe2d3; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-fg: #f3efe6; --color-fg-muted: #a3a0b3; --color-bg: #0f1120; --color-panel: #181b2e; --color-border-line: #2b2f47;
+    --cds-chart-muted: #5f6378; --cds-chart-grid: #262a40; --cds-chart-axis: #3b405c; --cds-chart-reference: #8a8ea6;
+    --cds-text-secondary: #a3a0b3; --cds-surface-popover: #1f2338; --cds-border: rgba(255,255,255,0.12);
+    --cds-shadow-popover: 0 4px 14px rgba(0,0,0,0.5); --sa-skel-a: #1d2136; --sa-skel-b: #262b44; color-scheme: dark;
+  }
+}
+html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
+#dash-root { padding: 24px clamp(12px, 3vw, 40px); }
+.dash-select { font: inherit; font-size: 16px; min-height: 40px; padding: 6px 8px; border: 1px solid var(--color-border-line);
+  border-radius: var(--cds-radius); background-color: var(--color-bg); color: var(--color-fg); max-width: 100%; }
+.dash-skeleton { min-height: 1em; background: linear-gradient(90deg, var(--sa-skel-a) 25%, var(--sa-skel-b) 50%, var(--sa-skel-a) 75%);
+  background-size: 200% 100%; animation: dash-shimmer 1.4s infinite; border-radius: 4px; color: transparent; }
+@keyframes dash-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .dash-skeleton { animation: none; } }
+.sa-foot { max-width: 1240px; margin: 32px 0 0; font: 13px/1.5 var(--font-anthropic-sans); color: var(--color-fg-muted); }

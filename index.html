@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physics-Integrated Solar Forecasting</title>
+<link rel="stylesheet" href="assets/standalone.css">
+<link rel="stylesheet" href="assets/pf.css">
+<script src="assets/d3.min.js"></script>
+<script src="assets/dash-standalone.js"></script>
+</head>
+<body>
+<div id="dash-root">
+<div class="pf">
+  <section class="pf-login" id="login" aria-labelledby="login-title">
+    <div class="pf-login-intro">
+      <h1 class="pf-title" id="login-title">Physics-integrated solar forecasting</h1>
+      <p class="pf-lede">Three simulated 40 MW solar plants in India, and a physics hybrid that forecasts their power 15 minutes ahead. Sign in to open the dashboard.</p>
+      <ul class="pf-login-roles">
+        <li><b>Admin</b> sees every tab: plant energy, model accuracy, published models, forecast results, significance, data and seasons, the dataset, the Kaggle results and the research notes.</li>
+        <li><b>User</b> sees plant energy and forecast results.</li>
+      </ul>
+    </div>
+    <form class="pf-login-card" id="login-form" novalidate>
+      <h2>Sign in</h2>
+      <div class="pf-seg" role="radiogroup" aria-label="Sign in as">
+        <label class="is-on"><input type="radio" name="pf-role-pick" id="pf-role-admin" value="admin" checked>Admin login</label>
+        <label><input type="radio" name="pf-role-pick" id="pf-role-user" value="user">User login</label>
+      </div>
+      <p class="pf-note pf-login-for" data-for-role="admin">Opens the full dashboard.</p>
+      <p class="pf-note pf-login-for" data-for-role="user" hidden>Opens Plant energy and Forecast results.</p>
+      <label class="pf-field" for="pf-login-name">Username
+        <input class="pf-input" id="pf-login-name" type="text" autocomplete="username" autocapitalize="none" spellcheck="false">
+      </label>
+      <label class="pf-field" for="pf-login-pass">Password
+        <input class="pf-input" id="pf-login-pass" type="password" autocomplete="current-password">
+      </label>
+      <p class="pf-login-err" id="err-wrong" role="alert" hidden>That username and password don't match this login. Check them and try again.</p>
+      <p class="pf-login-err" id="err-other" role="alert" hidden>Those are the details for the other login. Switch the option above, then sign in again.</p>
+      <button class="pf-btn pf-btn-main" type="submit" id="pf-login-go">Sign in</button>
+      <p class="pf-login-ok" id="login-reset-ok" role="status" hidden>Sign-in details are back to the default accounts in this browser.</p>
+      <p class="pf-login-demo">Default demo accounts: <b>admin</b> / <b>solar-admin</b> and <b>user</b> / <b>solar-user</b>. This screen only chooses which tabs show. It does not protect the data: anyone who can open this dashboard can read all of it.</p>
+      <p class="pf-login-demo pf-login-changed" id="login-changed" hidden>The sign-in details were changed in this browser, so use the new ones. <button class="pf-linkbtn" type="button" id="pf-login-reset">Reset to the default accounts</button></p>
+    </form>
+  </section>
+
+  <div class="pf-app" id="pf-app" hidden>
+  <div class="pf-session" id="session-bar">
+    <span data-signed-in="admin" hidden>Signed in as <b>admin</b>: all tabs</span>
+    <span data-signed-in="user" hidden>Signed in as <b>user</b>: Plant energy and Forecast results</span>
+    <button class="pf-btn" type="button" id="pf-account-open">Change username or password</button>
+    <button class="pf-btn" type="button" id="pf-signout">Sign out</button>
+  </div>
+  <section class="pf-card pf-account" id="account" aria-labelledby="account-title" hidden>
+    <h2 id="account-title">Change username or password</h2>
+    <p class="pf-note">Saved in this browser only, with the password kept as a salted hash, never as text. This is still a demo sign-in: it chooses which tabs show and doesn't protect the data, so don't reuse a real password.</p>
+    <form class="pf-acc-form" id="account-form" novalidate>
+      <div class="pf-acc-choose" id="acc-choose" hidden>
+        <div class="pf-seg pf-acc-seg" role="radiogroup" aria-label="Login to change">
+          <label class="is-on"><input type="radio" name="pf-acc-role" id="pf-acc-role-admin" value="admin" checked>Admin login</label>
+          <label><input type="radio" name="pf-acc-role" id="pf-acc-role-user" value="user">User login</label>
+        </div>
+      </div>
+      <p class="pf-note pf-acc-for" data-acc-for="admin">Changing the admin login. Confirm with the password you signed in with.</p>
+      <p class="pf-note pf-acc-for" data-acc-for="user" hidden>Changing the user login. Confirm with the password you signed in with.</p>
+      <div class="pf-acc-grid">
+        <label class="pf-field" for="pf-acc-cur">Your current password
+          <input class="pf-input" id="pf-acc-cur" type="password" autocomplete="current-password">
+        </label>
+        <label class="pf-field" for="pf-acc-name">Username
+          <input class="pf-input" id="pf-acc-name" type="text" autocomplete="username" autocapitalize="none" spellcheck="false">
+        </label>
+        <label class="pf-field" for="pf-acc-new">New password (leave empty to keep it)
+          <input class="pf-input" id="pf-acc-new" type="password" autocomplete="new-password">
+        </label>
+        <label class="pf-field" for="pf-acc-new2">Repeat the new password
+          <input class="pf-input" id="pf-acc-new2" type="password" autocomplete="new-password">
+        </label>
+      </div>
+      <p class="pf-acc-msg pf-msg-bad" id="acc-err-cur" role="alert" hidden>Your current password is wrong.</p>
+      <p class="pf-acc-msg pf-msg-bad" id="acc-err-name" role="alert" hidden>Usernames need 3 to 32 characters: letters, digits, dots, dashes or underscores.</p>
+      <p class="pf-acc-msg pf-msg-bad" id="acc-err-taken" role="alert" hidden>The other login already uses that username. Choose a different one.</p>
+      <p class="pf-acc-msg pf-msg-bad" id="acc-err-none" role="alert" hidden>Nothing to save: change the username or enter a new password.</p>
+      <p class="pf-acc-msg pf-msg-bad" id="acc-err-short" role="alert" hidden>Use at least 8 characters for the new password.</p>
+      <p class="pf-acc-msg pf-msg-bad" id="acc-err-match" role="alert" hidden>The two new passwords don't match.</p>
+      <p class="pf-acc-msg pf-msg-bad" id="acc-err-store" role="alert" hidden>This browser blocks saving, so the change couldn't be kept.</p>
+      <p class="pf-acc-msg pf-msg-good" id="acc-ok-admin" role="status" hidden>Saved. The admin login uses the new details in this browser from now on.</p>
+      <p class="pf-acc-msg pf-msg-good" id="acc-ok-user" role="status" hidden>Saved. The user login uses the new details in this browser from now on.</p>
+      <div class="pf-acc-actions">
+        <button class="pf-btn pf-btn-main" type="submit" id="pf-acc-save">Save</button>
+        <button class="pf-btn" type="button" id="pf-acc-cancel">Close</button>
+      </div>
+    </form>
+  </section>
+  <header id="summary" class="pf-hero">
+    <div class="pf-hero-text">
+      <h1 class="pf-title">Physics-integrated solar forecasting</h1>
+      <p class="pf-lede">Three simulated 40 MW solar plants in India: what they produce, what they lose to clouds, haze, dust, dew and heat, what they consume, and how well a physics-integrated model forecasts their power 15 minutes ahead. Change the plant, period and consumption settings to explore.</p>
+    </div>
+    <div class="pf-stats" id="hero-stats">
+      <div class="pf-stat" id="hero-skill"><b class="dash-skeleton" data-draw="k-skill" data-source="metrics" data-field="skill_sp_pct" data-where="site=all&amp;model=Physics hybrid (ours)">—</b><span>skill against smart persistence, 15 minutes ahead</span></div>
+      <div class="pf-stat" id="hero-viol"><b class="dash-skeleton" data-draw="k-viol" data-source="metrics" data-field="viol_total" data-where="site=all&amp;model=Physics hybrid (ours)">—</b><span>physically impossible forecasts</span></div>
+      <div class="pf-stat" id="hero-rmse"><b><span class="dash-skeleton" data-draw="k-rmse" data-source="metrics" data-field="rmse_kw" data-where="site=all&amp;model=Physics hybrid (ours)">—</span> kW</b><span>daytime error (RMSE) on 40 MW plants</span></div>
+      <div class="pf-stat" id="hero-days"><b class="dash-skeleton" data-draw="k-days" data-source="metrics" data-field="test_days" data-where="site=all&amp;model=Physics hybrid (ours)">—</b><span>test site-days, January to November 2026</span></div>
+    </div>
+  </header>
+
+  <nav class="pf-tabs" role="tablist" aria-label="Sections">
+    <button class="pf-tab" role="tab" data-tab="energy" aria-selected="true">Plant energy</button>
+    <button class="pf-tab" role="tab" data-tab="accuracy" aria-selected="false">Model accuracy</button>
+    <button class="pf-tab" role="tab" data-tab="published" aria-selected="false">Published models</button>
+    <button class="pf-tab" role="tab" data-tab="results" aria-selected="false">Forecast results</button>
+    <button class="pf-tab" role="tab" data-tab="significance" aria-selected="false">Significance</button>
+    <button class="pf-tab" role="tab" data-tab="efficiency" aria-selected="false">Data and seasons</button>
+    <button class="pf-tab" role="tab" data-tab="dataset" aria-selected="false">Dataset</button>
+    <button class="pf-tab" role="tab" data-tab="kaggle" aria-selected="false">Kaggle results</button>
+    <button class="pf-tab" role="tab" data-tab="research" aria-selected="false">Research notes</button>
+  </nav>
+
+  <div class="pf-bar pf-sitebar">
+    <label for="pf-site">Site
+      <select class="dash-select" id="pf-site">
+        <option value="all">All three plants</option>
+        <option value="bhadla_rj">Bhadla, Rajasthan</option>
+        <option value="pavagada_ka">Pavagada, Karnataka</option>
+        <option value="rewa_mp">Rewa, Madhya Pradesh</option>
+      </select>
+    </label>
+  </div>
+
+  <section class="pf-sec" id="energy">
+    <div class="pf-bar pf-ebar" role="group" aria-label="Energy settings">
+      <label for="pf-period">Period
+        <select class="dash-select" id="pf-period">
+          <option value="all">Jan 2025 – Nov 2026</option>
+          <option value="2025">2025</option>
+          <option value="2026">2026 (Jan–Nov)</option>
+          <optgroup label="2025">
+            <option value="2025-01">Jan 2025</option><option value="2025-02">Feb 2025</option><option value="2025-03">Mar 2025</option><option value="2025-04">Apr 2025</option><option value="2025-05">May 2025</option><option value="2025-06">Jun 2025</option><option value="2025-07">Jul 2025</option><option value="2025-08">Aug 2025</option><option value="2025-09">Sep 2025</option><option value="2025-10">Oct 2025</option><option value="2025-11">Nov 2025</option><option value="2025-12">Dec 2025</option>
+          </optgroup>
+          <optgroup label="2026">
+            <option value="2026-01">Jan 2026</option><option value="2026-02">Feb 2026</option><option value="2026-03">Mar 2026</option><option value="2026-04">Apr 2026</option><option value="2026-05">May 2026</option><option value="2026-06">Jun 2026</option><option value="2026-07">Jul 2026</option><option value="2026-08">Aug 2026</option><option value="2026-09">Sep 2026</option><option value="2026-10">Oct 2026</option><option value="2026-11">Nov 2026</option>
+          </optgroup>
+        </select>
+      </label>
+      <label for="pf-base">Base load per plant, kW <input class="pf-num" id="pf-base" type="number" min="0" max="5000" step="10" inputmode="decimal"></label>
+      <label for="pf-aux">Auxiliaries, % of output <input class="pf-num" id="pf-aux" type="number" min="0" max="20" step="0.1" inputmode="decimal"></label>
+      <label for="pf-load">Local load, MW <input class="pf-num" id="pf-load" type="number" min="0" max="200" step="0.5" inputmode="decimal"></label>
+      <label for="pf-loadwhen">Local load runs
+        <select class="dash-select" id="pf-loadwhen">
+          <option value="all">All day</option>
+          <option value="day">06:00–18:00</option>
+          <option value="night">18:00–06:00</option>
+        </select>
+      </label>
+      <button type="button" class="pf-btn" id="pf-ereset">Reset settings</button>
+    </div>
+
+    <div class="pf-kpis pf-kpis3" id="energy-kpis">
+      <div class="pf-kpi" id="kpi-e-produced">
+        <div class="pf-kpi-l">Electricity produced</div>
+        <div class="pf-kpi-v"><span class="dash-skeleton" data-draw="e-produced" data-source="energy_sel" data-field="produced_mwh" data-row="0">—</span> MWh</div>
+        <div class="pf-kpi-s">AC output of <span data-draw="e-plants">—</span></div>
+      </div>
+      <div class="pf-kpi" id="kpi-e-consumed">
+        <div class="pf-kpi-l">Consumed</div>
+        <div class="pf-kpi-v"><span class="dash-skeleton" data-draw="e-consumed" data-source="energy_sel" data-field="consumed_mwh" data-row="0">—</span> MWh</div>
+        <div class="pf-kpi-s">Base <b data-draw="e-base" data-source="energy_sel" data-field="base_mwh" data-row="0">—</b>, auxiliaries <b data-draw="e-aux" data-source="energy_sel" data-field="aux_mwh" data-row="0">—</b>, local load <b data-draw="e-load" data-source="energy_sel" data-field="load_mwh" data-row="0">—</b> MWh</div>
+      </div>
+      <div class="pf-kpi" id="kpi-e-remaining">
+        <div class="pf-kpi-l">Remaining after consumption</div>
+        <div class="pf-kpi-v"><span class="dash-skeleton" data-draw="e-remaining" data-source="energy_sel" data-field="remaining_mwh" data-row="0">—</span> MWh</div>
+        <div class="pf-kpi-s"><b data-draw="e-remaining-pct" data-source="energy_sel" data-field="remaining_pct" data-row="0">—</b>% of what was produced</div>
+      </div>
+      <div class="pf-kpi" id="kpi-e-night">
+        <div class="pf-kpi-l">Produced at night</div>
+        <div class="pf-kpi-v"><span class="dash-skeleton" data-draw="e-night" data-source="energy_sel" data-field="night_produced_mwh" data-row="0">—</span> MWh</div>
+        <div class="pf-kpi-s">Forecast before physics laws <b data-draw="e-night-before" data-source="laws_sel" data-field="night_before_mwh" data-row="0">—</b> MWh, after <b data-draw="e-night-after" data-source="laws_sel" data-field="night_after_mwh" data-row="0">—</b>. Drawn from the grid at night <b data-draw="e-night-drawn" data-source="energy_sel" data-field="night_drawn_mwh" data-row="0">—</b> MWh</div>
+      </div>
+      <div class="pf-kpi" id="kpi-e-laws">
+        <div class="pf-kpi-l">Forecasts corrected by physics laws</div>
+        <div class="pf-kpi-v"><span class="dash-skeleton" data-draw="e-laws-pct" data-source="laws_sel" data-field="pct_changed" data-row="0">—</span>%</div>
+        <div class="pf-kpi-s">Of 15-minute forecasts from the network without physics</div>
+      </div>
+      <div class="pf-kpi" id="kpi-e-dust">
+        <div class="pf-kpi-l">Lost to dust and dew on the panels</div>
+        <div class="pf-kpi-v"><span class="dash-skeleton" data-draw="e-dustdew" data-source="energy_sel" data-field="dust_dew_mwh" data-row="0">—</span> MWh</div>
+        <div class="pf-kpi-s"><b data-draw="e-dustdew-pct" data-source="energy_sel" data-field="dust_dew_pct" data-row="0">—</b>% of the clean-sky potential</div>
+      </div>
+    </div>
+    <p class="pf-note" id="energy-note">Production counts only the 15-minute steps with satellite data; <b data-draw="e-missing" data-source="energy_sel" data-field="missing_pct" data-row="0">—</b>% of daylight steps are missing in this period. Consumption is an assumption you set above: each plant's base load (transformers, monitoring, lighting, security) for 24 hours a day, auxiliaries (inverter cooling, station services) as a share of output, and an optional local load: set one to see how much of a town's or factory's demand the plants cover. A plant cannot produce at night; forecast figures cover January to November 2026.</p>
+
+    <div class="pf-card" id="wf-card">
+      <h2><span data-draw="e-acpct" data-source="energy_sel" data-field="ac_pct" data-row="0">—</span>% of the clean-sky potential reaches the plant's AC output</h2>
+      <p class="pf-note">Clean-sky potential: what the panels would make under a clear, dust-free sky (Ineichen model, Linke turbidity 2) at 25 °C, on the steps with data. Each red bar is energy lost on the way to the AC output, and then to consumption. An irradiance shortfall counts as clouds when ERA5 cloud cover is above 30%, otherwise as haze, airborne dust, mist and fog. Hover a bar for values.</p>
+      <div class="pf-fig dash-skeleton" data-draw="e-wf" data-source="energy_sel"></div>
+    </div>
+    <div class="pf-card" id="balance-card">
+      <h2>Production, consumption and what remains</h2>
+      <p class="pf-note">By month, or by day when one month is chosen. Click a month to open it; click a day in 2026 to show it in the chart below.</p>
+      <div class="pf-fig dash-skeleton" data-draw="e-balance" data-source="energy_series"></div>
+    </div>
+    <div class="pf-card" id="day-card">
+      <h2>Forecast power before and after the physics laws</h2>
+      <div class="pf-bar"><label for="pf-eday">Day <input class="pf-num" id="pf-eday" type="date" min="2026-01-01" max="2026-11-30"></label></div>
+      <p class="pf-note">Before: our network (55 inputs, 64-32 hidden units, 10-member ensemble) trained without physics layers. After: its forecast passed through the physics laws: zero at night, never below zero, never above 40 MW or 1.2 × the clear-sky power. Grey bands are night. Each value is the forecast made 15 minutes earlier; consumption uses the settings above. The strip underneath shows how much the laws changed each forecast; hover a bar for the reason.</p>
+      <div class="pf-fig dash-skeleton" data-draw="e-day" data-source="steps_bhadla_rj steps_pavagada_ka steps_rewa_mp"></div>
+    </div>
+    <div class="pf-grid2">
+      <div class="pf-card" id="elaws-card">
+        <h2>How often the physics laws act</h2>
+        <p class="pf-note">Share of all 15-minute forecasts in the chosen period, night included.</p>
+        <div class="dash-skeleton" data-draw="e-laws" data-source="laws_sel" style="min-height:300px"></div>
+      </div>
+      <div class="pf-card" id="dust-card">
+        <h2>Dust on the panels builds up between rain and washing</h2>
+        <p class="pf-note">Daily mean dust loss. Dew formed on <b data-draw="e-dewn" data-source="energy_sel" data-field="dew_nights" data-row="0">—</b> of <b data-draw="e-nights" data-source="energy_sel" data-field="plant_nights" data-row="0">—</b> plant-nights; for one plant, ticks along the bottom mark those nights. Panels are washed every 14 days and by 6 mm or more of rain; dust settles twice as fast while dew wets the glass.</p>
+        <div class="pf-fig dash-skeleton" data-draw="e-dust" data-source="daily_energy"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pf-sec" id="accuracy" hidden>
+    <div class="pf-bar" role="group" aria-label="Accuracy settings">
+      <label for="pf-ametric">Accuracy measure
+        <select class="dash-select" id="pf-ametric">
+            <option value="rmse_kw">RMSE (kW)</option>
+            <option value="mae_kw">Mean absolute error (kW)</option>
+            <option value="nrmse_pct">RMSE as % of capacity</option>
+            <option value="within10_pct">Within ±10% of capacity</option>
+            <option value="within5_pct">Within ±5% of capacity</option>
+            <option value="skill_sp_pct">Skill against smart persistence</option>
+            <option value="skill_cliper_pct">Skill against CLIPER</option>
+            <option value="r2_change">R² of the 15-minute change</option>
+            <option value="r2_power">R² of power</option>
+            <option value="bias_kw">Bias (mean error, kW)</option>
+            <option value="cdrop_f1">Cloud-drop F1</option>
+        </select>
+      </label>
+      <label for="pf-acomp">Compare our model with
+        <select class="dash-select" id="pf-acomp">
+            <option value="LightGBM-k + physics, all plants">LightGBM-k + physics, all plants</option>
+            <option value="LightGBM-k + physics">LightGBM-k + physics</option>
+            <option value="LightGBM, all plants">LightGBM, all plants</option>
+            <option value="Random forest, all plants">Random forest, all plants</option>
+            <option value="PINN network (v2), all plants">Our network alone, all plants</option>
+            <option value="PINN network (v2)">Our network alone (v2)</option>
+            <option value="PINN v1 (original design)">PINN v1 (original design)</option>
+            <option value="Random forest">Random forest</option>
+            <option value="LightGBM">LightGBM</option>
+            <option value="LSTM + physics">LSTM + physics</option>
+            <option value="MLP (no physics)">MLP (no physics)</option>
+            <option value="LSTM">LSTM</option>
+            <option value="TCN">TCN</option>
+            <option value="Linear regression">Linear regression</option>
+            <option value="CLIPER">CLIPER</option>
+            <option value="Smart persistence">Smart persistence</option>
+            <option value="Persistence">Persistence</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="pf-kpis pf-kpis3" id="acc-kpis">
+      <div class="pf-kpi" id="kpi-a-ours">
+        <div class="pf-kpi-l">Our model (physics hybrid)</div>
+        <div class="pf-kpi-v"><span class="dash-skeleton" data-draw="a-ours" data-source="acc_pair" data-field="ours_value" data-row="0">—</span><span data-draw="a-vunit">—</span></div>
+        <div class="pf-kpi-s"><span data-draw="a-metric">—</span>, <span data-draw="a-site">—</span></div>
+      </div>
+      <div class="pf-kpi" id="kpi-a-comp">
+        <div class="pf-kpi-l" data-draw="a-comp-name">—</div>
+        <div class="pf-kpi-v"><span class="dash-skeleton" data-draw="a-comp" data-source="acc_pair" data-field="comp_value" data-row="0">—</span><span data-draw="a-vunit">—</span></div>
+        <div class="pf-kpi-s">Same measure, same test days</div>
+      </div>
+      <div class="pf-kpi" id="kpi-a-diff">
+        <div class="pf-kpi-l" data-draw="a-winner" data-source="acc_pair" data-field="winner" data-row="0">—</div>
+        <div class="pf-kpi-v"><span class="dash-skeleton" data-draw="a-diff" data-source="acc_pair" data-field="better_by" data-row="0">—</span> <span data-draw="a-unit">—</span></div>
+        <div class="pf-kpi-s">Difference on this measure (<span data-draw="a-better-word">—</span>). On RMSE the gap is <b data-draw="a-sig" data-source="acc_pair" data-field="rmse_significant" data-row="0">—</b> (Holm-adjusted p = <b data-draw="a-p" data-source="acc_pair" data-field="rmse_p_holm" data-row="0">—</b>).</div>
+      </div>
+    </div>
+    <p class="pf-note" id="acc-note">Every figure uses the daytime 15-minute forecasts of January to November 2026: 11 monthly tests in which each model was trained only on earlier days. Use the Site selector above for one plant. Significance is tested on RMSE: a gap counts only when the day-block bootstrap interval excludes zero and the Holm-adjusted Diebold–Mariano p is below 0.05. "Within ±10% of capacity" is the share of forecasts that miss the actual power by 4 MW or less.</p>
+
+    <div class="pf-card" id="arank-card">
+      <h2>How every model scores on <span data-draw="a-metric">—</span></h2>
+      <p class="pf-note">Most accurate first. Our model and the comparison model are the larger dots, coloured as in the legend; click any other model to compare with it. Hover for values.</p>
+      <div class="pf-fig dash-skeleton" data-draw="a-rank" data-source="metrics"></div>
+    </div>
+    <div class="pf-grid2">
+      <div class="pf-card" id="amonth-card">
+        <h2>On RMSE, our model was more accurate in <span data-draw="a-wins" data-source="acc_month_wins" data-field="wins" data-row="0">—</span> of <span data-draw="a-months-n" data-source="acc_month_wins" data-field="months" data-row="0">—</span> test months</h2>
+        <p class="pf-note">Daytime RMSE by test month (kW), against <span data-draw="a-comp-name">—</span>; smart persistence is dashed. For all plants, the mean of the three plants' monthly RMSEs.</p>
+        <div class="pf-fig dash-skeleton" data-draw="a-months" data-source="acc_months"></div>
+      </div>
+      <div class="pf-card" id="asite-card">
+        <h2>By plant</h2>
+        <p class="pf-note"><span data-draw="a-metric">—</span>. The difference is our model minus the comparison model.</p>
+        <div class="pf-scroll">
+          <table data-source="acc_sites" data-row-key="site">
+            <thead><tr><th data-field="site_label">Plant</th><th class="n" data-field="ours">Our model</th><th class="n" data-field="comp">Comparison</th><th class="n" data-field="diff">Difference</th><th data-field="better">More accurate</th></tr></thead>
+            <tbody data-draw="a-sites"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pf-sec" id="published" hidden>
+    <p class="pf-lede">How our model compares with forecasting models published by other researchers. Each model is scored by its forecast skill: how much lower its RMSE is than a simple baseline run on the same site and test days. This is the usual way to compare solar forecasts across different datasets. Every published number was read from the paper; open a study in the table to check it.</p>
+    <div class="pf-bar" role="group" aria-label="Published model filters">
+      <label for="pf-pbase">Baseline
+        <select class="dash-select" id="pf-pbase">
+            <option value="sp">Smart persistence</option>
+            <option value="p">Plain persistence</option>
+        </select>
+      </label>
+      <label for="pf-pinputs">Model inputs
+        <select class="dash-select" id="pf-pinputs">
+            <option value="all">All published models</option>
+            <option value="plant">Plant data only</option>
+            <option value="camera">Sky camera</option>
+        </select>
+      </label>
+      <label for="pf-phz">Horizon
+        <select class="dash-select" id="pf-phz">
+            <option value="any">Any horizon</option>
+            <option value="near">10 to 20 minutes</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="pf-kpis pf-kpis3" id="pub-kpis">
+      <div class="pf-kpi" id="kpi-p-ours">
+        <div class="pf-kpi-l">Our model's skill (physics hybrid)</div>
+        <div class="pf-kpi-v dash-skeleton" data-draw="p-ours" data-source="pub_summary" data-field="ours_skill" data-row="0">—</div>
+        <div class="pf-kpi-s">Against <span data-draw="p-base">—</span>, 15 minutes ahead, <span data-draw="p-site">—</span></div>
+      </div>
+      <div class="pf-kpi" id="kpi-p-median">
+        <div class="pf-kpi-l">Median published skill</div>
+        <div class="pf-kpi-v dash-skeleton" data-draw="p-median" data-source="pub_summary" data-field="median" data-row="0">—</div>
+        <div class="pf-kpi-s"><b data-draw="p-n" data-source="pub_summary" data-field="n" data-row="0">—</b><span data-draw="p-papers" data-source="pub_summary" data-field="papers" data-row="0">—</span><span data-draw="p-range-l"></span><b data-draw="p-range" data-source="pub_summary" data-field="lo" data-row="0"></b></div>
+      </div>
+      <div class="pf-kpi" id="kpi-p-rank">
+        <div class="pf-kpi-l">Our rank, most skilful first</div>
+        <div class="pf-kpi-v dash-skeleton" data-draw="p-rank" data-source="pub_summary" data-field="rank" data-row="0">—</div>
+        <div class="pf-kpi-s">Ahead of <b data-draw="p-ahead" data-source="pub_summary" data-field="ahead_of" data-row="0">—</b> of the published results shown</div>
+      </div>
+    </div>
+    <p class="pf-take" id="pub-take" data-draw="p-take" data-source="pub_groups"></p>
+
+    <div class="pf-card" id="pchart-card">
+      <h2>Forecast skill: our model and published models</h2>
+      <p class="pf-note">Most skilful first. Right of the dashed line means better than the baseline. Hover a row for the site, inputs, test data and where the number is printed in the paper.</p>
+      <div class="pf-fig dash-skeleton" data-draw="p-chart" data-source="pub_sel"></div>
+    </div>
+
+    <div class="pf-card" id="pcaveat-card">
+      <h2>Why these are not like-for-like</h2>
+      <ul>
+        <li><b>Different sites and test days.</b> Skill removes much of the difference between sites, but not all of it. For example, SKIPP'D tests on 10 hand-picked cloudy and 10 sunny days.</li>
+        <li><b>Different inputs.</b> Sky cameras see clouds minutes before they reach the panels. Our model sees the plant's own past power, the sun's position and 16 satellite pixels up to 30 km away, taken 15 minutes late as real satellite images arrive.</li>
+        <li><b>Different targets.</b> Most sky-camera studies forecast irradiance at one sensor. Ours forecasts the power of a 40 MW plant, simulated from 15-minute satellite irradiance, which is smoother than a single sensor or rooftop array.</li>
+        <li><b>Different horizons.</b> Results are for 10, 15 or 20 minutes ahead. IMPACT's are averaged over 10 to 110 minutes, where skill is usually higher than at 15 minutes.</li>
+        <li><b>Different baselines.</b> Most use smart persistence, which keeps the clear-sky index constant. One study uses plain persistence, which keeps the power constant and is easier to beat; choose it under Baseline to compare.</li>
+      </ul>
+    </div>
+
+    <div class="pf-card" id="ptable-card">
+      <h2>Published results</h2>
+      <p class="pf-note">The rows shown in the chart. Skill = 1 − model RMSE ÷ baseline RMSE. Excluded after reading: results with skill based on CRPS or MAPE instead of RMSE, hourly forecasts, and results without a baseline.</p>
+      <div class="pf-scroll">
+        <table class="pf-wide" data-source="pub_sel" data-row-key="id">
+          <thead><tr><th data-field="study">Study</th><th data-field="model">Model</th><th data-field="site">Site</th><th data-field="target">Forecasts</th><th data-field="inputs">Inputs</th><th class="n" data-field="horizon_label">Horizon</th><th class="n" data-field="skill_pct">Skill</th><th data-field="rmse">RMSE</th><th data-field="test">Test data</th><th data-field="where">Where in the paper</th></tr></thead>
+          <tbody data-draw="p-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="pf-sec" id="results" hidden>
+    <p class="pf-lede">Our model is a physics hybrid: our neural network and a LightGBM tree model each predict the 15-minute change in the clear-sky index, and their average passes through fixed physics layers that rule out impossible power. Both see the plant's recent power and 16 satellite pixels up to 30 km around it, and are trained on all three plants together. Every baseline gets the same inputs, and the strongest are also trained on all three plants. The design was chosen on 2025 data only, then tested month by month from January to November 2026 (<b data-draw="k-days" class="dash-skeleton" data-source="metrics" data-field="test_days" data-where="site=all&amp;model=Physics hybrid (ours)">—</b> site-days).</p>
+    <div class="pf-kpis">
+      <div class="pf-kpi" id="kpi-skill">
+        <div class="pf-kpi-l">Our skill against smart persistence</div>
+        <div class="pf-kpi-v dash-skeleton" data-draw="k-skill" data-source="metrics" data-field="skill_sp_pct" data-where="site=all&amp;model=Physics hybrid (ours)">—</div>
+        <div class="pf-kpi-s">Daytime RMSE reduction, all sites</div>
+      </div>
+      <div class="pf-kpi" id="kpi-rmse">
+        <div class="pf-kpi-l">Our daytime RMSE</div>
+        <div class="pf-kpi-v"><span class="dash-skeleton" data-draw="k-rmse" data-source="metrics" data-field="rmse_kw" data-where="site=all&amp;model=Physics hybrid (ours)">—</span> kW</div>
+        <div class="pf-kpi-s">Plant capacity 40,000 kW AC</div>
+      </div>
+      <div class="pf-kpi" id="kpi-best">
+        <div class="pf-kpi-l">Most accurate model</div>
+        <div class="pf-kpi-v pf-word dash-skeleton" data-draw="k-best" data-source="pooled_best" data-field="model" data-row="0">—</div>
+        <div class="pf-kpi-s"><b data-draw="k-best-rmse" class="dash-skeleton" data-source="pooled_best" data-field="rmse_kw" data-row="0">—</b> kW RMSE, skill <b data-draw="k-skill-best" class="dash-skeleton" data-source="pooled_best" data-field="skill_sp_pct" data-row="0">—</b></div>
+      </div>
+      <div class="pf-kpi" id="kpi-viol">
+        <div class="pf-kpi-l">Physically impossible forecasts</div>
+        <div class="pf-kpi-v dash-skeleton" data-draw="k-viol" data-source="metrics" data-field="viol_total" data-where="site=all&amp;model=Physics hybrid (ours)">—</div>
+        <div class="pf-kpi-s">Same network without physics: <b data-draw="k-viol-mlp" class="dash-skeleton" data-source="metrics" data-field="viol_total" data-where="site=all&amp;model=MLP (no physics)">—</b></div>
+      </div>
+    </div>
+    <p class="pf-take" id="takeaway"><span data-draw="tk-pick"></span><span id="tk-ours" hidden><b data-draw="k-best" data-source="pooled_best" data-field="model" data-row="0">—</b> was the most accurate model overall.</span><span id="tk-tie" hidden><b data-draw="k-best" data-source="pooled_best" data-field="model" data-row="0">—</b> was the most accurate overall, <b data-draw="k-gap" data-source="pooled_best" data-field="gap_kw" data-row="0">—</b> kW better than ours, but the gap is not significant once tested against all 17 comparisons (Holm-adjusted p = <b data-draw="k-p" data-source="pooled_best" data-field="p_holm" data-row="0">—</b>), so the two are statistically tied.</span><span id="tk-sig" hidden><b data-draw="k-best" data-source="pooled_best" data-field="model" data-row="0">—</b> was the most accurate overall, <b data-draw="k-gap" data-source="pooled_best" data-field="gap_kw" data-row="0">—</b> kW better than ours, and the gap is significant: its 95% interval excludes zero and the Holm-adjusted p is <b data-draw="k-p" data-source="pooled_best" data-field="p_holm" data-row="0">—</b>. The gap is real but small.</span> Its lead over the best baseline is small in kilowatts, about 1%, but it is significant against every other model across the three plants, and it comes with the physics guarantee: no negative, night-time or over-capacity forecasts. Most of the gain over the original network comes from the satellite pixels around each plant, which every model here also gets; the rest comes from combining a network and a tree model inside the physics layers and training them on all three plants. At a single plant the lead is not always significant. This is the second design scored on these test months: version 2, our network alone, was the first and is listed as "PINN network (v2)".</p>
+    <div class="pf-card" id="skill-card">
+      <h2>Our physics hybrid has the highest skill; the strongest baselines, given the same inputs, follow within about one point</h2>
+      <p class="pf-note">Skill = 1 − RMSE / RMSE of smart (clear-sky) persistence, daytime steps, 11 monthly rolling-origin folds. Showing: <span data-draw="site-name">—</span>. Hover a bar for details.</p>
+      <div class="pf-fig pf-tall dash-skeleton" data-draw="skill-chart" data-source="metrics"></div>
+    </div>
+    <div class="pf-card" id="metrics-card">
+      <h2>Full scoreboard</h2>
+      <div class="pf-scroll">
+        <table data-source="metrics" data-row-key="site,model">
+          <thead><tr><th data-field="model">Model</th><th class="n" data-field="rmse_kw">RMSE kW</th><th class="n" data-field="mae_kw">MAE kW</th><th class="n" data-field="skill_sp_pct">Skill vs smart pers.</th><th class="n" data-field="skill_cliper_pct">Skill vs CLIPER</th><th class="n" data-field="viol_total">Violations</th><th class="n" data-field="rmse_guarded_kw">RMSE after guard</th><th class="n" data-field="drop_f1">Drop F1</th><th class="n" data-field="cdrop_f1">Cloud-drop F1</th><th class="n" data-field="r2_power">R² power</th><th class="n" data-field="r2_change">R² change</th><th data-field="physics">Physics</th></tr></thead>
+          <tbody data-draw="metrics-body"></tbody>
+        </table>
+      </div>
+      <p class="pf-note">Violations = forecasts below zero, above 40 MW, or above zero at night, counted on all test steps; a forecast must miss by more than 0.1% of capacity (40 kW) to count, so rounding noise is ignored. The random forest almost never breaks them, without any physics, because it averages past observed powers; boosted trees and networks break them thousands of times. "RMSE after guard" applies the fixed physics guard to that model's output. Drop F1: power falls by at least 10% of capacity (4 MW) in 15 minutes, as in the Kaggle study. Cloud-drop F1: actual power ends at least 5% of capacity (2 MW) below the smart-persistence forecast, so the predictable evening decline is not counted. Smart persistence scores 0 on it by construction; plain persistence scores a little only because it lags the morning rise. R² power is the share of the variance of next-step power that the forecast explains; it is close to 1 for every model because the daily sun curve dominates. R² change is the share of the variance of the 15-minute change in power that it explains; plain persistence scores 0 by construction.</p>
+    </div>
+    <div class="pf-card" id="laws-card">
+      <h2>How often each physics law acts in our model</h2>
+      <p class="pf-note">On the Kaggle plants the clear-sky and capacity laws never acted. Here the inverters clip on clear days, so the capacity law does bind, but the clear-sky ceiling almost never does. Nearly all forecast energy comes from the physics baseline; the network supplies a small correction.</p>
+      <div class="dash-skeleton" data-draw="laws" data-source="laws" style="min-height:220px"></div>
+    </div>
+  </section>
+
+  <section class="pf-sec" id="significance" hidden>
+    <div class="pf-card" id="ci-card">
+      <h2>Which differences are real? RMSE of each model minus ours</h2>
+      <p class="pf-note">Points to the right of zero mean ours is more accurate. The whiskers are 95% intervals from a day-block bootstrap (2,000 resamples of whole test days). Hover for the Diebold–Mariano p-value (HLN-corrected, Newey–West variance, Holm-adjusted across comparisons). A difference is called significant only when the interval excludes zero and the adjusted p-value is below 0.05.</p>
+      <div class="pf-fig pf-tall dash-skeleton" data-draw="ci-chart" data-source="metrics"></div>
+    </div>
+    <div class="pf-card" id="sig-card">
+      <h2>Significance table</h2>
+      <div class="pf-scroll">
+        <table data-source="metrics" data-row-key="site,model">
+          <thead><tr><th data-field="model">Model</th><th class="n" data-field="diff_vs_ours_kw">Δ RMSE kW</th><th class="n" data-field="ci_lo_kw">95% low</th><th class="n" data-field="ci_hi_kw">95% high</th><th class="n" data-field="p_holm">Holm p</th><th>Verdict</th></tr></thead>
+          <tbody data-draw="sig-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="pf-card" id="tiny-card">
+      <h2>Nine test days, as on Kaggle, cannot reliably separate close models</h2>
+      <p class="pf-note">Every contiguous window of N test days was scored separately. The chart shows the share of windows that pick the same winner (ours or the comparator) as the full 11-month test, or the share whose bootstrap interval excludes zero. Against the random forest, which is within about 2% of ours at every site, nine-day windows at Pavagada and Rewa pick the full-year winner less than half the time. Against smart persistence, nine days usually give the right answer.</p>
+      <div class="pf-bar">
+        <label for="pf-comp">Compared with
+          <select class="dash-select" id="pf-comp">
+            <option value="Random forest">Random forest</option>
+            <option value="LightGBM-k + physics">LightGBM-k + physics</option>
+            <option value="LSTM">LSTM</option>
+            <option value="Smart persistence">Smart persistence</option>
+          </select>
+        </label>
+        <label for="pf-tinym">Measure
+          <select class="dash-select" id="pf-tinym">
+            <option value="same">Same winner as the full test</option>
+            <option value="sig">Interval excludes zero</option>
+          </select>
+        </label>
+      </div>
+      <div class="pf-fig dash-skeleton" data-draw="tiny-chart" data-source="tiny_test"></div>
+    </div>
+  </section>
+
+  <section class="pf-sec" id="efficiency" hidden>
+    <div class="pf-card" id="lc-card">
+      <h2>With 20 or 45 training days no learned model beats smart persistence on average; from about 90 days they start to</h2>
+      <p class="pf-note">Training windows of 20 to 363 days ending 31 Dec 2025, each tested on all of Jan–Nov 2026 with no refits. Points below −60% are drawn on the bottom edge; hover to read the true value. Short windows cover only one season, so the models extrapolate. The physics layers keep our network far closer to smart persistence than the same network without them; with 20 days the tree model with the physics layer degrades least. With 20 days only that tree model edges past smart persistence, at one site (Pavagada, +1.4%); with 45 days our network does at Pavagada (+6.0%) and Rewa (+0.4%), and the tree model and CLIPER at Pavagada. These curves are for our network alone (version 2): the hybrid was not run at short training lengths.</p>
+      <div class="pf-fig dash-skeleton" data-draw="lc-chart" data-source="learning_curve"></div>
+    </div>
+    <div class="pf-grid2">
+      <div class="pf-card" id="month-card">
+        <h2>Errors peak in the monsoon at Pavagada and Rewa; Bhadla's worst months are March and April</h2>
+        <p class="pf-note">Daytime RMSE by test month (kW). For all sites, the mean of the three site RMSEs.</p>
+        <div class="pf-fig dash-skeleton" data-draw="month-chart" data-source="monthly"></div>
+      </div>
+      <div class="pf-card" id="sample-card">
+        <h2>Forecasts on a sample day</h2>
+        <div class="pf-bar">
+          <label for="pf-day">Day
+            <select class="dash-select" id="pf-day">
+              <option value="variable">Most variable</option>
+              <option value="clear">Clearest</option>
+              <option value="monsoon">Cloudiest monsoon day</option>
+            </select>
+          </label>
+        </div>
+        <div class="pf-fig dash-skeleton" data-draw="sample-chart" data-source="sample_days"></div>
+        <p class="pf-note">For all sites, this chart shows Bhadla. The dashed ceiling is 1.2 × clear-sky power, capped at 40 MW.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pf-sec" id="dataset" hidden>
+    <div class="pf-card" id="data-about">
+      <h2>IndiaPV-15: a known-location 15-minute dataset</h2>
+      <p>Three hypothetical 50 MWp / 40 MW-AC fixed-tilt plants, simulated with pvlib from real 15-minute satellite irradiance (EUMETSAT LSA SAF, Meteosat IODC, via Open-Meteo) and ERA5 weather. It covers 2 Jan 2025 to 30 Nov 2026: 698 days and 67,008 rows per site, two monsoons. The power is simulated, not metered. Use it to stress-test the method across seasons with known geometry and capacity, and keep the Kaggle plants for metered-data claims.</p>
+      <ul>
+        <li>Timestamps are interval starts in IST. The satellite values were calibrated to an effective time 5 minutes before their label, using clear days.</li>
+        <li>Quality control removed 161–207 corrupt spikes per site (up to about 30,000 W/m²) and filled 1–2-step gaps. Longer gaps stay missing. The missing data is concentrated in May–July, so the monsoon is under-represented.</li>
+        <li>DC/AC ratio 1.25, so inverters clip on 5–7% of daytime steps. The plant model also includes dust on the panels (Kimber soiling, cleaned by rain and a 14-day wash), dew and mist settling on the glass (a wet film costs 5% of the light and makes dust settle twice as fast), SAPM temperature and Perez transposition. Every step carries a loss breakdown from clean-sky potential to AC output.</li>
+      </ul>
+    </div>
+    <div class="pf-card" id="energy-card">
+      <h2>Daily energy shows the monsoon dip at every site</h2>
+      <p class="pf-note">MWh per day. Days with more than half the daytime data missing are left as gaps.</p>
+      <div class="dash-skeleton" data-draw="energy-chart" data-source="daily_energy" style="min-height:480px"></div>
+    </div>
+    <div class="pf-card" id="plants-card">
+      <h2>Sites and quality control</h2>
+      <div class="pf-scroll">
+        <table data-source="plants" data-row-key="site_label">
+          <thead><tr><th data-field="site_label">Site</th><th>Lat, lon</th><th class="n" data-field="elevation_m">Elev. m</th><th class="n" data-field="tilt_deg">Tilt °</th><th class="n" data-field="dc_kwp">DC kWp</th><th class="n" data-field="ac_kw">AC kW</th><th class="n" data-field="days">Days</th><th class="n" data-field="daytime_missing_pct">Missing day %</th><th class="n" data-field="clipped_daytime_pct">Clipped %</th><th class="n" data-field="ghi_kwh_m2_yr_approx">GHI kWh/m²/yr</th><th data-field="climate">Climate</th></tr></thead>
+          <tbody data-draw="plants-body"></tbody>
+        </table>
+      </div>
+      <p class="pf-note">GHI is the 2025 satellite total, corrected for missing steps month by month on the assumption that they are random within a month, so it is approximate. It has not been validated against ground stations; BSRN Gurgaon is the obvious check. Data and scripts are in the project folder: data/processed, docs/DATA_CARD.md, scripts/01–06.</p>
+    </div>
+  </section>
+
+  <section class="pf-sec" id="kaggle" hidden>
+    <div class="pf-card" id="kaggle-card">
+      <h2>Kaggle plants: our network led on Plant 1, but not significantly ahead of the tree models</h2>
+      <p class="pf-note">As reported by the project team: Kaggle "Solar Power Generation Data", Plant 1, 9 test days, daytime RMSE and physics-rule violations. These numbers were not recomputed on this board.</p>
+      <div class="pf-fig pf-short dash-skeleton" data-draw="kaggle-chart" data-source="kaggle_reported"></div>
+      <ul>
+        <li>On Plant 1, ours is significantly better than persistence, physics persistence and linear regression, and not distinguishable from random forest, gradient boosting or the MLP (the intervals include 0).</li>
+        <li>Plant 2 (6 test days): ours ties with linear regression and is significantly better than random forest, gradient boosting and the MLP.</li>
+        <li>Sudden-drop F1 is not the best (Plant 1: random forest 0.43 vs ours 0.35). A 10-network ensemble and 11 other variants gained at most 0.4%.</li>
+      </ul>
+    </div>
+    <div class="pf-card" id="kaggle-table-card">
+      <h2>Reported numbers</h2>
+      <div class="pf-scroll">
+        <table data-source="kaggle_reported" data-row-key="plant,model">
+          <thead><tr><th data-field="plant">Plant</th><th data-field="model">Model</th><th class="n" data-field="rmse_kw">RMSE kW</th><th class="n" data-field="violations">Violations</th></tr></thead>
+          <tbody data-draw="kaggle-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="pf-sec pf-research" id="research" hidden>
+    <div class="pf-card" id="rw-card">
+      <h2>1. Related work: hard output constraints are rare; soft losses are common</h2>
+      <div class="pf-scroll"><table>
+        <thead><tr><th>Work</th><th>How physics is enforced</th><th>Target and data</th><th>Relevance</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://arxiv.org/abs/2604.11807">PISSM</a>, Abdullah, arXiv 2604.11807 (2026)</td><td>A physics-informed gate on zenith angle and clearness index structurally bounds the output; no night output</td><td>GHI, Omdurman (Sudan), multi-year, under 40k parameters</td><td>Closest analogue. Ours is 6× smaller, forecasts plant power, and adds capacity and clear-sky ceilings</td></tr>
+          <tr><td><a href="https://arxiv.org/abs/2604.11909">Thermodynamic Liquid Manifold Networks</a>, arXiv 2604.11909</td><td>A multiplicative alpha-gate between atmospheric opacity and clear-sky bounds</td><td>GHI, semi-arid site, 5-year test, zero night error</td><td>Same multiplicative k × clear-sky idea; concurrent work</td></tr>
+          <tr><td><a href="https://arxiv.org/abs/2610.40418">IMPACT</a>, Katiyar et al., arXiv 2610.40418</td><td>The decoder is anchored to smart persistence and learns a correction; conformal intervals</td><td>Plant power, 10–110 min ahead</td><td>Same "baseline + learned correction" structure as k_now + Δk</td></tr>
+          <tr><td>PC-LSTM, Luo, Zhang &amp; Zhu, <i>Energy</i> 225 (2021) 120240</td><td>A physics-constrained LSTM with domain knowledge</td><td>Plant power; reported as robust when data is sparse</td><td>The classic citation; check exactly how its constraint works</td></tr>
+          <tr><td><a href="https://arxiv.org/abs/2410.10807">HardNet</a>, Min &amp; Azizan, arXiv 2410.10807</td><td>A closed-form enforcement layer for input-dependent affine/convex constraints that keeps universal approximation</td><td>General method</td><td>Your clip layers are the box-constraint special case: the formal justification to cite</td></tr>
+          <tr><td><a href="https://arxiv.org/abs/2610.38976">Pavlík, Rohrhofer &amp; Geiger</a>, arXiv 2610.38976</td><td>Hybrid ADR physics + TSMixer</td><td>3,713 European PV systems, day-ahead</td><td>No consistent accuracy or data-efficiency gain from physics. That matches the result here</td></tr>
+          <tr><td><a href="https://arxiv.org/abs/2610.18280">PING</a>, Simeunović et al., arXiv 2610.18280</td><td>An advection-diffusion PDE as a <i>soft</i> loss on cloud-index graphs</td><td>Intra-day PV with satellite cloud index</td><td>The soft-constraint contrast</td></tr>
+        </tbody>
+      </table></div>
+      <p class="pf-note">Suggested positioning: "Unlike soft physics-informed losses, we enforce night, non-negativity, capacity and clear-sky ceilings as fixed output layers (a box-constraint case of HardNet). Inside these layers we average a neural network and a gradient-boosted tree, trained on three plants with 16 satellite pixels around each. On 977 test site-days the hybrid is more accurate than every baseline given the same inputs: 12.2% skill against smart persistence and about 1% lower RMSE than the best baseline, significant after Holm correction. The physics layers themselves add guarantees rather than accuracy, consistent with recent large-scale evidence."</p>
+    </div>
+    <div class="pf-card" id="bl-card">
+      <h2>2. Stronger baselines: the tree model with the same physics output is the one to beat</h2>
+      <ul>
+        <li><b>Run here:</b> smart persistence; CLIPER (optimal climatology–persistence blend of the clear-sky index, Yang 2019); ridge; random forest; LightGBM (direct); <b>LightGBM-k + physics</b> (same Δk target and physics layers as ours); MLP without physics; LSTM and LSTM + physics head; TCN (dilated causal CNN, <a href="https://arxiv.org/abs/1803.01271">Bai et al. 2018</a>); our network alone (version 2, per plant and trained on all plants) and PINN v1 (the original 24-32-16-1 design), kept for reference. All learned models get the same 55 inputs as ours (the sequence models as context); LightGBM-k, LightGBM and the random forest are also trained on all three plants together, as ours is.</li>
+        <li><b>Worth adding:</b> N-BEATS (<a href="https://arxiv.org/abs/1905.10437">1905.10437</a>), N-HiTS (<a href="https://arxiv.org/abs/2201.12886">2201.12886</a>), TSMixer (<a href="https://arxiv.org/abs/2303.06053">2303.06053</a>), PatchTST (<a href="https://arxiv.org/abs/2211.14730">2211.14730</a>), DLinear (<a href="https://arxiv.org/abs/2205.13504">2205.13504</a>); these mostly matter at longer horizons.</li>
+        <li><b>For the 34-day Kaggle setting:</b> zero-shot foundation models (Chronos <a href="https://arxiv.org/abs/2403.07815">2403.07815</a>, TimesFM <a href="https://arxiv.org/abs/2310.10688">2310.10688</a>) on the clear-sky index, followed by your physics guard. They need no training data.</li>
+        <li><b>Exogenous inputs:</b> satellite or sky images help most intra-day (<a href="https://arxiv.org/abs/2208.10536">Nguyen &amp; Müsgens meta-analysis</a>). The same satellite feed used for this dataset could be an input for a real plant.</li>
+      </ul>
+    </div>
+    <div class="pf-card" id="ev-card">
+      <h2>3. Evaluation for tiny datasets</h2>
+      <ol>
+        <li><b>Rolling-origin or day-blocked K-fold</b> with a one-day gap between blocks, never a single split. K-fold is valid for purely autoregressive models only when the residuals are uncorrelated (Bergmeir, Hyndman &amp; Koo 2018, <i>CSDA</i> 120), so check with Ljung–Box.</li>
+        <li><b>Skill against two references:</b> smart persistence <i>and</i> CLIPER, as recommended by Yang et al., "Verification of deterministic solar forecasts", <i>Solar Energy</i> 210 (2020). Benchmarks: <a href="https://arxiv.org/abs/2203.13819">Alonso-Suárez et al. 2022</a>.</li>
+        <li><b>Significance on daily loss differentials:</b> Diebold–Mariano with HLN correction and Newey–West variance, plus a day-block bootstrap, Holm correction across many baselines, and the Model Confidence Set (Hansen, Lunde &amp; Nason 2011) to state which models are tied for best.</li>
+        <li><b>Power analysis:</b> report how many test days the verdict needs (Significance tab). With 9-day windows the winner often flips.</li>
+        <li><b>Report by regime and season</b> (clear, variable, overcast; monsoon versus dry), and fix the ramp definition before computing F1.</li>
+      </ol>
+    </div>
+    <div class="pf-card" id="ds-card">
+      <h2>4. Indian solar data with known locations and longer histories</h2>
+      <div class="pf-scroll"><table>
+        <thead><tr><th>Source</th><th>What</th><th>Resolution and period</th><th>Access</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://open-meteo.com/en/docs/satellite-radiation-api">Open-Meteo satellite API</a> (EUMETSAT IODC)</td><td>Satellite GHI at any Indian lat/lon (used here)</td><td>15 min, about 5 km, from 2025</td><td>Free, CC BY 4.0, non-commercial</td></tr>
+          <tr><td><a href="https://doi.pangaea.de/10.1594/PANGAEA.887851">BSRN Gurgaon (NIWE)</a></td><td>Ground GHI, DNI and DHI, plus temperature; 28.42 N, 77.16 E</td><td>1 min, about 2014–2019</td><td>Open (PANGAEA, BSRN licence); best for validating satellite data</td></tr>
+          <tr><td><a href="https://developer.nrel.gov/docs/solar/nsrdb/">NREL NSRDB India</a></td><td>Satellite irradiance</td><td>15 min, 4 km, 2017–2019; hourly SUNY-India 2000–2014</td><td>Free API key</td></tr>
+          <tr><td><a href="https://mosdac.gov.in/doi/140">ISRO MOSDAC</a></td><td>INSAT-3D and Kalpana-1 insolation</td><td>30 min, Kalpana-1 since 2009</td><td>Registration, research use</td></tr>
+          <tr><td><a href="https://solcast.com/data-for-researchers">Solcast for researchers</a></td><td>Irradiance and PV estimates</td><td>5–60 min, 2007 to present</td><td>Free with a university e-mail (limited)</td></tr>
+          <tr><td><a href="https://ieee-dataport.org/documents/historical-data-photovoltaic-pv-energy-generation-india">IEEE DataPort 72 kWp, Karnataka</a></td><td>Metered PV energy</td><td>Hourly, about 2021–2024</td><td>IEEE DataPort account</td></tr>
+          <tr><td><a href="https://ieee-dataport.org/documents/indian-energy-generation-observatory-multi-source-dataset-energy-generation-power-supply">Indian Energy Generation Observatory</a></td><td>CEA and Grid-India reports, including 15-min grid tables</td><td>Oct 2025 – Oct 2026</td><td>IEEE DataPort</td></tr>
+          <tr><td><a href="https://zenodo.org/records/21867919">Inventory of 3,616 Indian PV sites</a></td><td>Locations of utility PV plants</td><td>2019–2022</td><td>Open; pair with satellite irradiance</td></tr>
+          <tr><td><a href="https://joint-research-centre.ec.europa.eu/photovoltaic-geographical-information-system-pvgis/getting-started-pvgis/pvgis-user-manual_en">PVGIS</a></td><td>Irradiance and PV output (ERA5 for most of India)</td><td>Hourly, 2014–2024</td><td>Free; too coarse for 15 min</td></tr>
+        </tbody>
+      </table></div>
+      <p class="pf-note">Full notes with sources are in docs/RESEARCH_NOTES.md in the project folder.</p>
+    </div>
+  </section>
+  </div>
+</div>
+<p class="sa-foot">Web copy of the Physics-Integrated Solar Forecasting dashboard. Data: the 14 files in the data folder,
+built by scripts 01–06 and 08 of the project; the plant power is simulated from satellite irradiance, not metered. Settings you change
+are remembered in this browser.</p>
+</div>
+<script src="assets/pf.js"></script>
+<script src="assets/pf-draw.js"></script>
+<script src="assets/pf-energy.js"></script>
+<script src="assets/pf-accuracy.js"></script>
+<script src="assets/pf-published.js"></script>
+<script src="assets/pf-login.js"></script>
+</body>
+</html>

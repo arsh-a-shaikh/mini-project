@@ -1,0 +1,198 @@
+/* VOICE  work, presented: a research results board for a CSE project review, in the colours of the sun
+   IDEA   a solar plant's control-room board at sunrise: finding first, then the evidence, then the data
+   PICTURE the charts in each tab, drawn in the theme's series colours; ours in the lead colour
+   COLOUR the dashboard look "Solar" (sun orange leads, sky blue supports, teal and gold accents); pf.js copies
+          dash.colors to --pf-c0..7 so every tint below follows the theme and any later look
+   TYPE   dashboard sans for text, serif for the big numbers
+   LAYOUT sunrise header with the four headline figures, pill tabs, tinted control bars, KPI fields, chart cards */
+.pf { font-family: var(--font-anthropic-sans); color: var(--color-fg); max-width: 1240px; }
+.pf h1.pf-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: clamp(30px, 4vw, 44px); line-height: 1.08; letter-spacing: -0.02em; margin: 0 0 var(--cds-gap-sm); text-wrap: balance; }
+.pf h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); line-height: 1.25; }
+.pf h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-md) 0 var(--cds-gap-xs); }
+.pf p { max-width: 75ch; margin: 0 0 var(--cds-gap-sm); }
+.pf-lede { color: var(--color-fg-muted); font-size: var(--cds-font-size-body); }
+.pf-take { font-size: var(--cds-font-size-body); }
+.pf-take b, .pf-lede b { font-weight: var(--cds-font-weight-medium); color: var(--color-fg); }
+.pf-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--cds-gap-md); margin: var(--cds-gap-md) 0; }
+.pf-kpi { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md) var(--cds-pad-lg); }
+.pf-kpi-l { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.pf-kpi-v { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: clamp(26px, 3vw, 34px); line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pf-kpi-v.pf-word { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); white-space: normal; line-height: 1.3; padding-top: 4px; }
+.pf-kpi-s { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.pf-kpi-s b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); white-space: nowrap; }
+.pf-tabs { display: flex; flex-wrap: wrap; gap: 2px; border-bottom: 1px solid var(--color-border-line); margin: var(--cds-gap-lg) 0 var(--cds-gap-md); }
+.pf-tab { font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg-muted); background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 7px; min-height: 44px; cursor: pointer; }
+.pf-tab:hover { color: var(--color-fg); }
+.pf-tab[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.pf-tab:focus-visible, .pf select:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.pf-bar { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: center; margin: 0 0 var(--cds-gap-md); }
+.pf-bar label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); display: flex; align-items: center; gap: 8px; }
+.pf-bar .dash-select { min-height: 40px; font-size: 16px; }
+.pf-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: var(--cds-gap-md); }
+.pf-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); margin-bottom: var(--cds-gap-md); min-width: 0; }
+.pf-card > p.pf-note, .pf-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-xs); }
+.pf-fig { position: relative; min-height: 300px; width: 100%; }
+.pf-fig.pf-tall { min-height: 420px; }
+.pf-fig.pf-short { min-height: 220px; }
+.pf-fig svg { display: block; overflow: visible; }
+.pf-fig svg text { font-family: var(--font-anthropic-sans); font-size: 12px; fill: var(--cds-text-secondary); }
+.pf-fig svg text.pf-strong { fill: var(--color-fg); }
+.pf-fig .domain, .pf-fig .tick line { stroke: var(--cds-chart-axis); }
+.pf-fig .pf-gridline { stroke: var(--cds-chart-grid); }
+.pf-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 8px; }
+.pf-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.pf-legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
+.pf-legend i.pf-dot { width: 9px; height: 9px; border-radius: 50%; }
+.pf-tip { position: absolute; pointer-events: none; z-index: 5; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 8px 10px; font-size: var(--cds-font-size-caption); color: var(--color-fg); min-width: 150px; max-width: 260px; }
+.pf-tip div { display: flex; justify-content: space-between; gap: 12px; white-space: nowrap; }
+.pf-tip div span:last-child { font-variant-numeric: tabular-nums; }
+.pf-tip .pf-tip-h { font-weight: var(--cds-font-weight-medium); margin-bottom: 4px; white-space: normal; }
+.pf-scroll { overflow-x: auto; }
+.pf table.pf-wide { min-width: 1280px; }
+.pf table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); }
+.pf th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: 8px 10px; border-bottom: 1px solid var(--color-border-line); vertical-align: bottom; }
+.pf td { padding: 8px 10px; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.pf td.n, .pf th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pf tr.pf-ours td { font-weight: var(--cds-font-weight-medium); }
+.pf .pf-sw { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+.pf-rows { display: grid; gap: 10px; }
+.pf-row { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 4.5em; gap: 10px; align-items: center; font-size: var(--cds-font-size-caption); }
+.pf-row .pf-track { height: 10px; background: color-mix(in srgb, var(--cds-chart-grid) 60%, transparent); border-radius: 5px; overflow: hidden; }
+.pf-row .pf-fill { height: 100%; border-radius: 5px; }
+.pf-row .n { text-align: right; font-variant-numeric: tabular-nums; }
+.pf-lawgrp { margin-bottom: var(--cds-gap-md); }
+.pf-lawgrp h3 { margin-top: 0; }
+.pf-research td:first-child { min-width: 12em; }
+.pf-research td { min-width: 10em; }
+.pf a { color: inherit; text-underline-offset: 2px; }
+.pf details { margin-top: var(--cds-gap-sm); }
+.pf summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); min-height: 32px; }
+.pf ol, .pf ul { padding-left: 1.3em; margin: 0 0 var(--cds-gap-sm); max-width: 80ch; }
+.pf li { margin-bottom: 4px; }
+.pf-err { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-md) 0; }
+@media (max-width: 600px) {
+  .pf-row { grid-template-columns: minmax(0, 8em) minmax(0, 1fr) 4em; }
+  .pf th, .pf td { padding: 6px 5px; }
+  .pf-card { padding: var(--cds-pad-md); }
+}
+@media print {
+  .pf-tabs, .pf-bar { display: none; }
+  .pf section.pf-sec { break-before: page; }
+  .pf section.pf-sec:first-of-type { break-before: auto; }
+}
+.pf-num { font: inherit; font-size: 16px; min-height: 40px; width: 7em; padding: 6px 8px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); }
+.pf-num[type="date"] { width: auto; }
+.pf-btn { font: inherit; font-size: var(--cds-font-size-caption); min-height: 40px; padding: 6px 12px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: none; color: var(--color-fg); cursor: pointer; }
+.pf-btn:hover { background: var(--color-panel); }
+.pf-num:focus-visible, .pf-btn:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.pf-ebar { align-items: flex-end; }
+.pf section.pf-sec > .pf-lede { margin-bottom: var(--cds-gap-md); }
+.pf-kpis.pf-kpis3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+
+/* ---------- colour: tints of the theme's own series colours (set on .pf by pf.js), mixed into the card colour so both themes read */
+.pf { --pf-sun: var(--pf-c0, var(--color-fg-muted)); --pf-sky: var(--pf-c1, var(--color-fg-muted)); --pf-leaf: var(--pf-c2, var(--color-fg-muted)); --pf-gold: var(--pf-c3, var(--color-fg-muted)); }
+.pf-hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--cds-gap-lg); align-items: center; padding: clamp(18px, 3vw, 32px); border-radius: calc(var(--cds-radius) * 1.6); border: 1px solid color-mix(in srgb, var(--pf-sun) 28%, var(--color-border-line)); background: radial-gradient(110% 130% at 100% 0%, color-mix(in srgb, var(--pf-gold) 34%, transparent) 0%, transparent 58%), linear-gradient(120deg, color-mix(in srgb, var(--pf-sun) 18%, var(--color-panel)) 0%, color-mix(in srgb, var(--pf-gold) 12%, var(--color-panel)) 48%, color-mix(in srgb, var(--pf-sky) 16%, var(--color-panel)) 100%); }
+.pf-hero .pf-title { margin-bottom: var(--cds-gap-sm); }
+.pf-hero .pf-lede { color: var(--color-fg); opacity: .82; max-width: 62ch; margin: 0; }
+.pf-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cds-gap-sm); }
+.pf-stat { --k: var(--pf-sun); display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: var(--cds-radius); background: color-mix(in srgb, var(--k) 14%, var(--color-panel)); border: 1px solid color-mix(in srgb, var(--k) 34%, var(--color-border-line)); }
+.pf-stat:nth-child(2) { --k: var(--pf-leaf); }
+.pf-stat:nth-child(3) { --k: var(--pf-sky); }
+.pf-stat:nth-child(4) { --k: var(--pf-gold); }
+.pf-stat > b { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: clamp(24px, 2.6vw, 32px); line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--color-fg); }
+.pf-stat > span { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.35; }
+.pf-tabs { gap: 2px; padding: 4px; margin: var(--cds-gap-md) 0; border: 1px solid var(--color-border-line); border-radius: calc(var(--cds-radius) * 1.4); background: color-mix(in srgb, var(--pf-sky) 7%, var(--color-panel)); }
+.pf-tab { font-size: 15px; border-bottom: 0; border-radius: var(--cds-radius); padding: 8px 8px; min-height: 40px; white-space: nowrap; flex: none; }
+.pf-tab:hover { color: var(--color-fg); background: color-mix(in srgb, var(--pf-sun) 10%, transparent); }
+.pf-tab[aria-selected="true"] { color: var(--color-fg); background: var(--color-bg); box-shadow: inset 0 -3px 0 var(--pf-sun), 0 1px 2px color-mix(in srgb, var(--color-fg) 12%, transparent); }
+.pf-tab:focus-visible, .pf select:focus-visible, .pf-num:focus-visible, .pf-btn:focus-visible { outline-color: var(--pf-sun); }
+.pf-bar { padding: 10px 14px; border-radius: var(--cds-radius); background: color-mix(in srgb, var(--pf-gold) 9%, var(--color-panel)); border: 1px solid color-mix(in srgb, var(--pf-gold) 26%, var(--color-border-line)); }
+.pf-bar label { color: var(--color-fg); }
+.pf-kpi { --k: var(--pf-sun); background: color-mix(in srgb, var(--k) 10%, var(--color-panel)); border-color: color-mix(in srgb, var(--k) 30%, var(--color-border-line)); }
+.pf-kpis > .pf-kpi:nth-child(4n+2) { --k: var(--pf-sky); }
+.pf-kpis > .pf-kpi:nth-child(4n+3) { --k: var(--pf-leaf); }
+.pf-kpis > .pf-kpi:nth-child(4n+4) { --k: var(--pf-gold); }
+.pf-take { max-width: none; padding: var(--cds-pad-md) var(--cds-pad-lg); border-radius: var(--cds-radius); background: color-mix(in srgb, var(--pf-sky) 8%, var(--color-panel)); border: 1px solid color-mix(in srgb, var(--pf-sky) 26%, var(--color-border-line)); }
+.pf-card { box-shadow: 0 1px 2px color-mix(in srgb, var(--color-fg) 6%, transparent); }
+.pf thead th { background: color-mix(in srgb, var(--pf-sky) 8%, var(--color-panel)); color: var(--color-fg); }
+.pf tbody tr:hover td { background: color-mix(in srgb, var(--pf-gold) 7%, transparent); }
+.pf tr.pf-ours td { background: color-mix(in srgb, var(--pf-sun) 11%, transparent); }
+.pf a { text-decoration-color: color-mix(in srgb, var(--pf-sky) 70%, transparent); }
+.pf a:hover { text-decoration-color: var(--pf-sky); }
+@media (max-width: 760px) {
+  .pf-hero { grid-template-columns: minmax(0, 1fr); }
+  .pf-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+}
+@media print {
+  .pf-hero, .pf-kpi, .pf-stat, .pf-take, .pf thead th { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+
+/* ---------- demo sign-in (pf-login.js): admin sees every tab, user sees Plant energy and Forecast results */
+.pf [hidden] { display: none !important; }
+.pf-login { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--cds-gap-xl); align-items: center; min-height: min(78vh, 620px); padding: clamp(20px, 4vw, 48px); border-radius: calc(var(--cds-radius) * 1.6); border: 1px solid color-mix(in srgb, var(--pf-sun) 28%, var(--color-border-line)); background: radial-gradient(110% 130% at 100% 0%, color-mix(in srgb, var(--pf-gold) 34%, transparent) 0%, transparent 58%), linear-gradient(120deg, color-mix(in srgb, var(--pf-sun) 18%, var(--color-panel)) 0%, color-mix(in srgb, var(--pf-gold) 12%, var(--color-panel)) 48%, color-mix(in srgb, var(--pf-sky) 16%, var(--color-panel)) 100%); }
+.pf-login .pf-lede { color: var(--color-fg); opacity: .82; max-width: 52ch; }
+.pf-login-roles { margin: var(--cds-gap-md) 0 0; padding-left: 1.2em; max-width: 52ch; }
+.pf-login-roles li { margin-bottom: 6px; }
+.pf-login-card { display: flex; flex-direction: column; gap: 12px; padding: var(--cds-pad-xl); border-radius: calc(var(--cds-radius) * 1.4); background: var(--color-panel); border: 1px solid var(--color-border-line); box-shadow: 0 2px 8px color-mix(in srgb, var(--color-fg) 10%, transparent); }
+.pf-login-card h2 { margin: 0; }
+.pf-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: var(--cds-radius); background: color-mix(in srgb, var(--pf-sky) 8%, var(--color-panel)); border: 1px solid var(--color-border-line); }
+.pf-seg label { position: relative; display: flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 8px; border-radius: calc(var(--cds-radius) - 2px); cursor: pointer; color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); text-align: center; }
+.pf-seg input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.pf-seg label.is-on { color: var(--color-fg); background: var(--color-bg); box-shadow: inset 0 -3px 0 var(--pf-sun), 0 1px 2px color-mix(in srgb, var(--color-fg) 12%, transparent); }
+.pf-seg label:has(input:focus-visible) { outline: 2px solid var(--pf-sun); outline-offset: 2px; }
+.pf-login-for { margin: 0; }
+.pf-field { display: flex; flex-direction: column; gap: 6px; font-size: var(--cds-font-size-caption); color: var(--color-fg); }
+.pf-input { font: inherit; font-size: 16px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); }
+.pf-input:focus-visible { outline: 2px solid var(--pf-sun); outline-offset: 1px; }
+.pf-btn.pf-btn-main { min-height: 46px; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
+.pf-btn.pf-btn-main:hover { background: color-mix(in srgb, var(--color-fg) 86%, var(--pf-sun)); }
+.pf-login-err { margin: 0; font-size: var(--cds-font-size-caption); color: var(--color-bad); }
+.pf-login-demo { margin: 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.pf-login-demo b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); white-space: nowrap; }
+.pf-session { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px 12px; margin-bottom: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.pf-session b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+@media (max-width: 760px) {
+  .pf-login { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: var(--cds-gap-lg); }
+}
+@media print {
+  .pf-session { display: none; }
+}
+
+/* ---------- change username or password (pf-login.js) */
+.pf-account { max-width: 760px; margin-left: auto; }
+.pf-acc-form { display: flex; flex-direction: column; gap: 12px; margin-top: var(--cds-gap-sm); }
+.pf-acc-choose { max-width: 360px; }
+.pf-acc-for { margin: 0; }
+.pf-acc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px var(--cds-gap-md); }
+.pf-acc-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pf-acc-actions .pf-btn { min-width: 110px; }
+.pf-acc-msg, .pf-login-ok { margin: 0; font-size: var(--cds-font-size-caption); }
+.pf-msg-bad { color: var(--color-bad); }
+.pf-msg-good, .pf-login-ok { color: var(--color-ok); }
+.pf-linkbtn { font: inherit; padding: 0; border: 0; background: none; color: var(--color-fg); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, var(--pf-sky) 70%, transparent); cursor: pointer; }
+.pf-linkbtn:focus-visible { outline: 2px solid var(--pf-sun); outline-offset: 2px; }
+@media (max-width: 600px) {
+  .pf-acc-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  .pf-account { display: none; }
+}
+
+/* ---------- print and PDF: each tab on its own pages, titled, nothing cut off */
+@media print {
+  .pf section.pf-sec::before { display: block; font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 30px; line-height: 1.15; margin: 0 0 var(--cds-gap-md); padding-bottom: 8px; border-bottom: 2px solid var(--pf-sun); color: var(--color-fg); }
+  .pf #energy::before { content: "Plant energy"; }
+  .pf #accuracy::before { content: "Model accuracy"; }
+  .pf #published::before { content: "Published models"; }
+  .pf #results::before { content: "Forecast results"; }
+  .pf #significance::before { content: "Significance"; }
+  .pf #efficiency::before { content: "Data and seasons"; }
+  .pf #dataset::before { content: "Dataset"; }
+  .pf #kaggle::before { content: "Kaggle results"; }
+  .pf #research::before { content: "Research notes"; }
+  .pf .pf-scroll { overflow: visible; }
+  .pf table.pf-wide { min-width: 0; font-size: 11px; }
+  .pf-card, .pf-kpi, .pf-stat, .pf-take, .pf-hero { break-inside: avoid; }
+  .pf h2 { break-after: avoid; }
+  .pf #energy { break-before: auto; }   /* the first tab follows the header on page 1 */
+}
