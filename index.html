@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Physics-Integrated Solar Forecasting</title>
+<title>Physics-Integrated Solar Forecasting (offline copy)</title>
 <link rel="stylesheet" href="assets/standalone.css">
 <link rel="stylesheet" href="assets/pf.css">
 <script src="assets/d3.min.js"></script>
@@ -415,6 +415,19 @@
       </div>
       <p class="pf-note">Violations = forecasts below zero, above 40 MW, or above zero at night, counted on all test steps; a forecast must miss by more than 0.1% of capacity (40 kW) to count, so rounding noise is ignored. The random forest almost never breaks them, without any physics, because it averages past observed powers; boosted trees and networks break them thousands of times. "RMSE after guard" applies the fixed physics guard to that model's output. Drop F1: power falls by at least 10% of capacity (4 MW) in 15 minutes, as in the Kaggle study. Cloud-drop F1: actual power ends at least 5% of capacity (2 MW) below the smart-persistence forecast, so the predictable evening decline is not counted. Smart persistence scores 0 on it by construction; plain persistence scores a little only because it lags the morning rise. R² power is the share of the variance of next-step power that the forecast explains; it is close to 1 for every model because the daily sun curve dominates. R² change is the share of the variance of the 15-minute change in power that it explains; plain persistence scores 0 by construction.</p>
     </div>
+    <div class="pf-card" id="newplant-card" data-embeddable>
+      <h2>A plant the model never trained on is forecast almost as well</h2>
+      <p id="newplant-take">Trained only on the other two plants, the hybrid forecast the third with <b data-draw="np-skill-new" class="dash-skeleton" data-source="new_plant" data-field="skill_new_pct" data-where="plant=All three">—</b> skill against smart persistence over the three plants, against <b data-draw="np-skill-in" class="dash-skeleton" data-source="new_plant" data-field="skill_in_pct" data-where="plant=All three">—</b> when trained with the plant: <b data-draw="np-cost" class="dash-skeleton" data-source="new_plant" data-field="cost_kw" data-where="plant=All three">—</b> kW more error (95% interval <b data-draw="np-cost-lo" class="dash-skeleton" data-source="new_plant" data-field="cost_lo_kw" data-where="plant=All three">—</b> to <b data-draw="np-cost-hi" class="dash-skeleton" data-source="new_plant" data-field="cost_hi_kw" data-where="plant=All three">—</b> kW). It made <b data-draw="np-imp" class="dash-skeleton" data-source="new_plant" data-field="impossible_new" data-where="plant=All three">—</b> impossible forecasts; an unconstrained LightGBM trained the same way made <b data-draw="np-imp-lgbm" class="dash-skeleton" data-source="new_plant" data-field="impossible_lgbm_new" data-where="plant=All three">—</b>. Even without its own training data, the hybrid (<b data-draw="np-rmse-new" class="dash-skeleton" data-source="new_plant" data-field="rmse_new_kw" data-where="plant=All three">—</b> kW) was more accurate over the three plants than the best model trained on each plant alone: <b data-draw="np-single-model" class="dash-skeleton" data-source="np_best_single" data-field="model" data-row="0">—</b>, at <b data-draw="np-single-rmse" class="dash-skeleton" data-source="np_best_single" data-field="rmse_kw" data-row="0">—</b> kW. That comparison was not significance-tested.</p>
+      <p class="pf-note">For each test month the unchanged design was trained on the other two plants only, then forecast the third. That plant's own power was used only as a live input (its last 24 hours), never to fit anything. Its clear-sky scale, normally fitted on its own history, was carried over through its clear-sky geometry and came within <b data-draw="np-alpha" class="dash-skeleton" data-source="new_plant" data-field="alpha_err_max_pct" data-where="plant=All three">—</b> of each plant's own value. This assumes a new plant has the same design (DC/AC ratio and losses) as the other two. This card always shows all three plants; hover a plant for details.</p>
+      <div class="pf-fig dash-skeleton" data-draw="np-chart" data-source="new_plant"></div>
+      <div class="pf-scroll">
+        <table data-source="new_plant" data-row-key="plant">
+          <thead><tr><th data-field="plant">Plant</th><th class="n" data-field="rmse_new_kw">Left out: RMSE kW</th><th class="n" data-field="skill_new_pct">Left out: skill</th><th class="n" data-field="rmse_in_kw">Trained with it: RMSE kW</th><th class="n" data-field="skill_in_pct">Trained with it: skill</th><th class="n" data-field="cost_kw">Cost kW</th><th class="n" data-field="cost_lo_kw">95% low</th><th class="n" data-field="cost_hi_kw">95% high</th><th class="n" data-field="cost_p_holm">Holm p</th><th data-field="cost_significant">Cost significant</th><th class="n" data-field="gain_sp_kw">Better than smart pers. by, kW</th><th class="n" data-field="impossible_new">Impossible</th></tr></thead>
+          <tbody data-draw="np-body"></tbody>
+        </table>
+      </div>
+      <p class="pf-note">Cost = RMSE with the plant left out of training minus RMSE when it is included; positive means the left-out model is less accurate. A cost counts as significant only when the day-block bootstrap interval excludes zero and the Holm-adjusted Diebold–Mariano p is below 0.05. Skill is against smart persistence, as on the rest of this tab.</p>
+    </div>
     <div class="pf-card" id="laws-card">
       <h2>How often each physics law acts in our model</h2>
       <p class="pf-note">On the Kaggle plants the clear-sky and capacity laws never acted. Here the inverters clip on clear days, so the capacity law does bind, but the clear-sky ceiling almost never does. Nearly all forecast energy comes from the physics baseline; the network supplies a small correction.</p>
@@ -595,7 +608,7 @@
   </section>
   </div>
 </div>
-<p class="sa-foot">Web copy of the Physics-Integrated Solar Forecasting dashboard. Data: the 14 files in the data folder,
+<p class="sa-foot">Offline copy of the Physics-Integrated Solar Forecasting dashboard. Data: the 15 files in the data folder,
 built by scripts 01–06 and 08 of the project; the plant power is simulated from satellite irradiance, not metered. Settings you change
 are remembered in this browser.</p>
 </div>

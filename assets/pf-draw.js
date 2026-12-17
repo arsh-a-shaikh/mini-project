@@ -293,6 +293,97 @@
     }));
   });
 
+  // ---------- new-plant test: each plant forecast by the hybrid trained on the other two plants only
+  // (always all three plants; the plant filter does not apply here)
+  const NP_ALL = 'All three';
+  const SINGLE = ['PINN network (v2)', 'LightGBM-k + physics', 'LightGBM', 'Random forest', 'MLP (no physics)', 'LSTM',
+    'LSTM + physics', 'TCN', 'PINN v1 (original design)', 'Linear regression'];
+  dash.calc('np_best_single', {
+    inputs: ['metrics'],
+    title: 'Best model trained on one plant at a time',
+    description: 'Lowest RMSE over the three plants among the learned models that are trained on each plant\'s own data alone (the scoreboard\'s models without "all plants", other than the hybrid).',
+    fn: (metrics) => {
+      const r = metrics.filter((d) => d.site === 'all' && SINGLE.includes(d.model)).sort((a, b) => a.rmse_kw - b.rmse_kw)[0];
+      return r ? [{ model: r.model, rmse_kw: r.rmse_kw }] : [];
+    }
+  });
+  const npCell = (rows, f) => { const r = rows.find((d) => d.plant === NP_ALL); return r ? r[f] : null; };
+  dash.draw('np-skill-new', (el) => PF.txt(el, D('new_plant'), (rows) => PF.pct(npCell(rows, 'skill_new_pct'))));
+  dash.draw('np-skill-in', (el) => PF.txt(el, D('new_plant'), (rows) => PF.pct(npCell(rows, 'skill_in_pct'))));
+  dash.draw('np-cost', (el) => PF.txt(el, D('new_plant'), (rows) => d3.format('.1f')(npCell(rows, 'cost_kw'))));
+  dash.draw('np-cost-lo', (el) => PF.txt(el, D('new_plant'), (rows) => d3.format('.1f')(npCell(rows, 'cost_lo_kw'))));
+  dash.draw('np-cost-hi', (el) => PF.txt(el, D('new_plant'), (rows) => d3.format('.1f')(npCell(rows, 'cost_hi_kw'))));
+  dash.draw('np-imp', (el) => PF.txt(el, D('new_plant'), (rows) => PF.f0(npCell(rows, 'impossible_new'))));
+  dash.draw('np-imp-lgbm', (el) => PF.txt(el, D('new_plant'), (rows) => PF.f0(npCell(rows, 'impossible_lgbm_new'))));
+  dash.draw('np-alpha', (el) => PF.txt(el, D('new_plant'), (rows) => d3.format('.1f')(npCell(rows, 'alpha_err_max_pct')) + '%'));
+  dash.draw('np-rmse-new', (el) => PF.txt(el, D('new_plant'), (rows) => PF.f0(npCell(rows, 'rmse_new_kw'))));
+  dash.draw('np-single-model', (el) => PF.txt(el, D('np_best_single'), (rows) => rows[0] ? rows[0].model : '—'));
+  dash.draw('np-single-rmse', (el) => PF.txt(el, D('np_best_single'), (rows) => rows[0] ? PF.f0(rows[0].rmse_kw) : '—'));
+
+  const NP_SERIES = [
+    { f: 'skill_in_pct', r: 'rmse_in_kw', name: 'Hybrid, trained with the plant', color: () => PF.col(0) },
+    { f: 'skill_new_pct', r: 'rmse_new_kw', name: 'Hybrid, plant left out of training', color: () => PF.col(5) },
+    { f: 'skill_lgbm_new_pct', r: 'rmse_lgbm_new_kw', name: 'LightGBM, plant left out', color: () => PF.mcolor('LightGBM') },
+  ];
+  dash.draw('np-chart', (el) => {
+    const st = D('new_plant'); if (PF.wait(el, st)) return;
+    const rows = st.data;
+    el.replaceChildren();
+    PF.legend(el, NP_SERIES.map((s) => ({ name: s.name, color: s.color() })));
+    const W = W_(el), narrow = W < 560, bh = 10, gap = 3;
+    const groupH = NP_SERIES.length * (bh + gap) + 16;
+    const m = { t: 4, r: 58, b: 26, l: narrow ? 76 : 96 };
+    const H = m.t + m.b + rows.length * groupH;
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+      .attr('aria-label', 'Skill against smart persistence at each plant for the hybrid trained with the plant, the hybrid with the plant left out of training, and LightGBM with the plant left out');
+    const hi = d3.max(rows, (r) => d3.max(NP_SERIES, (s) => +r[s.f]));
+    const x = d3.scaleLinear().domain([0, hi]).nice().range([m.l, W - m.r]);
+    const ticks = x.ticks(narrow ? 3 : 6);
+    svg.append('g').selectAll('line').data(ticks).join('line').attr('class', 'pf-gridline')
+      .attr('x1', (d) => x(d)).attr('x2', (d) => x(d)).attr('y1', m.t).attr('y2', H - m.b);
+    svg.append('g').selectAll('text').data(ticks).join('text').attr('x', (d) => x(d)).attr('y', H - 8).attr('text-anchor', 'middle').text((d) => d + '%');
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').attr('stroke-width', 1.5);
+    const tip = PF.tip(el);
+    rows.forEach((r, i) => {
+      const y0 = m.t + i * groupH + 8, mid = y0 + (NP_SERIES.length * (bh + gap) - gap) / 2;
+      svg.append('text').attr('x', m.l - 8).attr('y', mid).attr('dy', '0.32em').attr('text-anchor', 'end')
+        .attr('class', r.plant === NP_ALL ? 'pf-strong' : null).text(r.plant);
+      NP_SERIES.forEach((s, j) => {
+        const y = y0 + j * (bh + gap), v = +r[s.f];
+        svg.append('rect').attr('x', x(0)).attr('y', y).attr('width', Math.max(1, x(v) - x(0))).attr('height', bh).attr('rx', 2).style('fill', s.color());
+        svg.append('text').attr('x', x(v) + 4).attr('y', y + bh / 2).attr('dy', '0.32em').text(PF.pct(v));
+      });
+      svg.append('rect').attr('x', 0).attr('y', y0 - 6).attr('width', W).attr('height', groupH).attr('fill', 'transparent')
+        .on('pointermove', (ev) => {
+          const [px, py] = d3.pointer(ev);
+          tip.show(px, py, r.plant, [
+            ...NP_SERIES.map((s) => [s.name, PF.pct(+r[s.f]) + ' · ' + PF.f0(+r[s.r]) + ' kW', s.color()]),
+            ['Cost of no training data', d3.format('.1f')(+r.cost_kw) + ' kW (' + d3.format('.1f')(+r.cost_lo_kw) + ' to ' + d3.format('.1f')(+r.cost_hi_kw) + ')'],
+            ['Cost significant', r.cost_significant === 'yes' ? 'yes' : 'no (Holm p ' + (+r.cost_p_holm).toFixed(2) + ')'],
+          ]);
+        })
+        .on('pointerleave', () => tip.hide());
+    });
+  });
+
+  dash.draw('np-body', (tb) => {
+    const st = D('new_plant');
+    if (st.status !== 'ok') { tb.replaceChildren(); return; }
+    tb.replaceChildren(...st.data.map((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = encodeURIComponent(r.plant);
+      if (r.plant === NP_ALL) tr.className = 'pf-ours';
+      const one = (v) => d3.format('.1f')(+v);
+      const p = +r.cost_p_holm;
+      const cells = [[r.plant, ''], [PF.kw(+r.rmse_new_kw), 'n'], [PF.pct(+r.skill_new_pct), 'n'], [PF.kw(+r.rmse_in_kw), 'n'],
+        [PF.pct(+r.skill_in_pct), 'n'], [one(r.cost_kw), 'n'], [one(r.cost_lo_kw), 'n'], [one(r.cost_hi_kw), 'n'],
+        [p < 0.001 ? '<0.001' : p.toFixed(3), 'n'], [r.cost_significant === 'yes' ? 'Yes' : 'No', ''],
+        [PF.kw(+r.gain_sp_kw), 'n'], [PF.f0(+r.impossible_new), 'n']];
+      for (const [t, c] of cells) { const td = document.createElement('td'); td.textContent = t; if (c) td.className = c; tr.appendChild(td); }
+      return tr;
+    }));
+  });
+
   dash.draw('site-name', (el) => { el.textContent = PF.siteLabel[PF.state.site]; });
 
   // ---------- controls and tabs (listen + hidden/aria only)
