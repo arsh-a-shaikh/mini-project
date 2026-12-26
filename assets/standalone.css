@@ -27,3 +27,15 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
 @keyframes dash-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .dash-skeleton { animation: none; } }
 .sa-foot { max-width: 1240px; margin: 32px 0 0; font: 13px/1.5 var(--font-anthropic-sans); color: var(--color-fg-muted); }
+/* install banner (installable-app build only; hidden until the browser offers installation) */
+.sa-app { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; max-width: 1240px; margin: 0 0 16px; padding: 10px 14px;
+  border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-panel);
+  font: 14px/1.45 var(--font-anthropic-sans); color: var(--color-fg); }
+.sa-app[hidden], .sa-app [hidden] { display: none !important; }
+.sa-app-text { flex: 1 1 260px; }
+.sa-app-btn { font: inherit; font-weight: 600; min-height: 40px; padding: 6px 16px; border: 0; border-radius: var(--cds-radius);
+  background: #c2410c; color: #ffffff; cursor: pointer; }
+.sa-app-close { font: inherit; font-size: 22px; line-height: 1; min-width: 40px; min-height: 40px; border: 0; border-radius: var(--cds-radius);
+  background: transparent; color: var(--color-fg-muted); cursor: pointer; }
+.sa-app-btn:focus-visible, .sa-app-close:focus-visible { outline: 2px solid #1f6fd6; outline-offset: 2px; }
+@media print { .sa-app { display: none !important; } }

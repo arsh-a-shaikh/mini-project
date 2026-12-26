@@ -1,0 +1,55 @@
+// Offline cache for the installed dashboard app (built by scripts/07_build_standalone_dashboard.py).
+const CACHE = "solar-dash-a37a5d0285f7";
+const FILES = [
+ "./",
+ "assets/app.js",
+ "assets/d3-LICENSE.txt",
+ "assets/d3.min.js",
+ "assets/dash-standalone.js",
+ "assets/icons/apple-touch-icon.png",
+ "assets/icons/icon-192.png",
+ "assets/icons/icon-32.png",
+ "assets/icons/icon-512.png",
+ "assets/icons/icon-maskable-512.png",
+ "assets/pf-accuracy.js",
+ "assets/pf-draw.js",
+ "assets/pf-energy.js",
+ "assets/pf-login.js",
+ "assets/pf-published.js",
+ "assets/pf.css",
+ "assets/pf.js",
+ "assets/standalone.css",
+ "data/daily_energy.js",
+ "data/kaggle_reported.js",
+ "data/laws.js",
+ "data/laws_monthly.js",
+ "data/learning_curve.js",
+ "data/metrics.js",
+ "data/monthly.js",
+ "data/new_plant.js",
+ "data/plants.js",
+ "data/published.js",
+ "data/sample_days.js",
+ "data/steps_bhadla_rj.js",
+ "data/steps_pavagada_ka.js",
+ "data/steps_rewa_mp.js",
+ "data/tiny_test.js",
+ "index.html",
+ "manifest.webmanifest"
+];
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys()
+    .then((keys) => Promise.all(keys.filter((k) => k.startsWith('solar-dash-') && k !== CACHE).map((k) => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  e.respondWith(caches.open(CACHE).then((c) => c.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req).then((res) => {
+    if (res.ok && res.type === 'basic') c.put(req, res.clone());
+    return res;
+  }).catch(() => (req.mode === 'navigate' ? c.match('./') : Response.error())))));
+});

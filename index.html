@@ -3,7 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Physics-Integrated Solar Forecasting (offline copy)</title>
+<title>Physics-Integrated Solar Forecasting</title>
+<meta name="description" content="Physics-integrated 15-minute solar power forecasts for three simulated 40 MW plants in India.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#fff9f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1120" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/icon-32.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Solar Forecast">
 <link rel="stylesheet" href="assets/standalone.css">
 <link rel="stylesheet" href="assets/pf.css">
 <script src="assets/d3.min.js"></script>
@@ -11,6 +20,12 @@
 </head>
 <body>
 <div id="dash-root">
+<div class="sa-app" id="sa-app" role="region" aria-label="Install app" hidden>
+<span class="sa-app-text" id="sa-app-text">Install this dashboard as an app: it opens in its own window and works without internet.</span>
+<span class="sa-app-text" id="sa-app-ios" hidden>To install on an iPhone or iPad, tap the Share button, then "Add to Home Screen".</span>
+<button type="button" class="sa-app-btn" id="sa-app-install" hidden>Install app</button>
+<button type="button" class="sa-app-close" id="sa-app-close" aria-label="Hide this message">×</button>
+</div>
 <div class="pf">
   <section class="pf-login" id="login" aria-labelledby="login-title">
     <div class="pf-login-intro">
@@ -608,9 +623,9 @@
   </section>
   </div>
 </div>
-<p class="sa-foot">Offline copy of the Physics-Integrated Solar Forecasting dashboard. Data: the 15 files in the data folder,
-built by scripts 01–06 and 08 of the project; the plant power is simulated from satellite irradiance, not metered. Settings you change
-are remembered in this browser.</p>
+<p class="sa-foot">Physics-Integrated Solar Forecasting dashboard, installable as an app that also works offline. Data: the 15 files in
+the data folder, built by scripts 01–06, 08 and 16–18 of the project; the plant power is simulated from satellite irradiance, not metered.
+Settings you change are remembered in this browser.</p>
 </div>
 <script src="assets/pf.js"></script>
 <script src="assets/pf-draw.js"></script>
@@ -618,5 +633,6 @@ are remembered in this browser.</p>
 <script src="assets/pf-accuracy.js"></script>
 <script src="assets/pf-published.js"></script>
 <script src="assets/pf-login.js"></script>
+<script src="assets/app.js"></script>
 </body>
 </html>

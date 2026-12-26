@@ -11,6 +11,20 @@ It opens directly in any browser, on a computer or a phone. Sign in with a demo 
 
 The same dashboard is also on claude.ai, for viewers signed in to claude.ai: https://claude.ai/artifact/R1QkKqe3VPEHiFGgx5ZRsU
 
+### Install it as an app
+
+The dashboard is an installable web app. Installed, it opens in its own window with its own icon, and it works with
+no internet connection.
+
+| Device | How to install |
+|---|---|
+| Android phone (Chrome) | Open the link and tap **Install app** on the page, or open the ⋮ menu and choose **Install app** or **Add to Home screen**. |
+| iPhone or iPad (Safari) | Open the link, tap the **Share** button, then **Add to Home Screen**. |
+| Windows, Mac or Linux (Chrome or Edge) | Open the link and click **Install app** on the page, or the install icon at the right of the address bar. |
+
+The first visit saves the whole dashboard on the device (about 12 MB), so later it opens offline. When the
+dashboard is updated, the installed app picks up the new version the next time it is opened online.
+
 ---
 
 ## Problem statement
@@ -100,6 +114,7 @@ physics layers: zero at night, never below zero, never above 40 MW or 1.2 times 
   - Filters by baseline, model inputs and horizon, with sources.
 - **Forecast results:**
   - Skill of every model and a full scoreboard.
+  - The new-plant test: each plant forecast by the model trained on the other two plants only.
   - How often each physics law acts.
 - **Significance:**
   - 95% intervals and tests for every comparison.
@@ -118,11 +133,13 @@ physics layers: zero at night, never below zero, never above 40 MW or 1.2 times 
 - A plant selector and hover tooltips on every chart.
 - Light and dark themes, phone-friendly layout.
 - A print layout that puts each tab on its own pages.
+- Installable as an app on phones and computers, and usable offline.
 
 ## This repository
 
-The dashboard is a static website: `index.html`, the `assets/` folder (code and styles) and the `data/` folder (the
-results it shows). GitHub Pages serves it from the `main` branch. To run it on your own computer, download the
+The dashboard is a static website: `index.html`, the `assets/` folder (code, styles and app icons) and the `data/`
+folder (the results it shows). `manifest.webmanifest` makes it installable, and `sw.js` keeps a copy of every file
+for offline use. GitHub Pages serves it from the `main` branch. To run it on your own computer, download the
 repository and open `index.html`; no internet connection or server is needed.
 
 ## Credits

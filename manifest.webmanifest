@@ -1,0 +1,37 @@
+{
+ "id": "./",
+ "name": "Physics-Integrated Solar Forecasting",
+ "short_name": "Solar Forecast",
+ "description": "Physics-integrated 15-minute solar power forecasts for three simulated 40 MW plants in India: plant energy, model accuracy, published models, forecast results and significance tests.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "lang": "en",
+ "background_color": "#fff9f0",
+ "theme_color": "#fff9f0",
+ "categories": [
+  "education",
+  "utilities"
+ ],
+ "icons": [
+  {
+   "src": "assets/icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "assets/icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "assets/icons/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
