@@ -46,7 +46,7 @@
   }
   function schedule() { if (!queued) { queued = true; requestAnimationFrame(runAll); } }
   window.dash = {
-    colors: (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? {"light": ["#e8590c", "#1f6fd6", "#0e9e8a", "#b07f00", "#c8378f", "#4a9b2f", "#6b4fd8", "#0a91c2"], "dark": ["#f36f24", "#5a9bfc", "#00b49d", "#c49300", "#eb65a3", "#65b243", "#9b86fa", "#0081af"]}.dark : {"light": ["#e8590c", "#1f6fd6", "#0e9e8a", "#b07f00", "#c8378f", "#4a9b2f", "#6b4fd8", "#0a91c2"], "dark": ["#f36f24", "#5a9bfc", "#00b49d", "#c49300", "#eb65a3", "#65b243", "#9b86fa", "#0081af"]}.light),
+    colors: (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? {"light": ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"], "dark": ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"]}.dark : {"light": ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"], "dark": ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"]}.light),
     data, calc(id, o) { calcs[id] = o; }, loader() {}, refresh() {},
     draw(name, fn) { if (fn) { draws[name] = typeof fn === 'function' ? fn : (el) => fn.update ? fn.update(el, fn.mount ? fn.mount(el) : null) : null; schedule(); } else runDraw(name); },
     onData(fn) { onData.push(fn); try { fn(); } catch (e) { console.error(e); } },

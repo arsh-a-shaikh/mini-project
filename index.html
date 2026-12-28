@@ -6,8 +6,8 @@
 <title>Physics-Integrated Solar Forecasting</title>
 <meta name="description" content="Physics-integrated 15-minute solar power forecasts for three simulated 40 MW plants in India.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#fff9f0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1120" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/icon-32.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,6 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Solar Forecast">
 <link rel="stylesheet" href="assets/standalone.css">
 <link rel="stylesheet" href="assets/pf.css">
+<link rel="stylesheet" href="assets/site/site.css">
 <script src="assets/d3.min.js"></script>
 <script src="assets/dash-standalone.js"></script>
 </head>
@@ -25,6 +26,38 @@
 <span class="sa-app-text" id="sa-app-ios" hidden>To install on an iPhone or iPad, tap the Share button, then "Add to Home Screen".</span>
 <button type="button" class="sa-app-btn" id="sa-app-install" hidden>Install app</button>
 <button type="button" class="sa-app-close" id="sa-app-close" aria-label="Hide this message">×</button>
+</div>
+<div class="sa-landing" id="home">
+<section class="sa-screen" aria-labelledby="sa-brand">
+<h1 class="sa-brand" id="sa-brand">Solar Forecast</h1>
+<p class="sa-brand-sub">Physics-integrated solar power forecasting for India</p>
+<a class="sa-scroll" href="#sa-what"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4l5 4 5-4M3 9l5 4 5-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Scroll down<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4l5 4 5-4M3 9l5 4 5-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+</section>
+<section class="sa-screen" id="sa-what" aria-label="What it is">
+<p class="sa-big sa-stagger sa-reveal"><span>Physics-integrated</span><span>15-minute</span><span>solar forecasting</span></p>
+<div class="sa-phone sa-reveal"><img src="assets/site/app-phone.webp" alt="The dashboard on a phone: the headline results and the tabs" loading="lazy" decoding="async"></div>
+</section>
+<section class="sa-screen" aria-label="Results">
+<p class="sa-big sa-reveal">Three plants.<br>One forecast every 15 minutes.</p>
+<div class="sa-stats">
+<div class="sa-stat sa-reveal"><b class="dash-skeleton" data-draw="sa-skill">—</b><span>more accurate than smart persistence, January to November 2026</span></div>
+<div class="sa-stat sa-reveal"><b class="dash-skeleton" data-draw="sa-impossible">—</b><span>physically impossible forecasts</span></div>
+<div class="sa-stat sa-reveal"><b class="dash-skeleton" data-draw="sa-newplant">—</b><span>skill at a plant the model never trained on</span></div>
+</div>
+<div class="sa-chart sa-reveal">
+<div class="pf-fig dash-skeleton" data-draw="sa-day"></div>
+<p class="sa-caption">A cloudy morning at Bhadla, 7 January 2026: actual power and our forecast 15 minutes ahead. Hover the chart to read it.</p>
+</div>
+</section>
+<section class="sa-screen" aria-label="Physics">
+<p class="sa-big sa-reveal">No power at night.<br>Never above the sky's limit.</p>
+<p class="sa-caption sa-reveal">Every forecast passes through fixed physics layers, so it cannot be physically impossible. An LSTM given the same inputs made <b data-draw="sa-lstm">—</b> impossible forecasts.</p>
+</section>
+<section class="sa-screen" aria-label="Get started">
+<p class="sa-big sa-reveal">See the forecasts</p>
+<a class="sa-cta-btn sa-reveal" href="#login" id="sa-start">Get started</a>
+<p class="sa-small">Free and open. Installs as an app and works offline.</p>
+</section>
 </div>
 <div class="pf">
   <section class="pf-login" id="login" aria-labelledby="login-title">
@@ -634,5 +667,6 @@ Settings you change are remembered in this browser.</p>
 <script src="assets/pf-published.js"></script>
 <script src="assets/pf-login.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/site/landing.js"></script>
 </body>
 </html>

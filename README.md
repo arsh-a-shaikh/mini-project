@@ -131,6 +131,7 @@ physics layers: zero at night, never below zero, never above 40 MW or 1.2 times 
 
 **Throughout**
 - A plant selector and hover tooltips on every chart.
+- A clean black-and-white design with a landing page and a split-screen sign-in.
 - Light and dark themes, phone-friendly layout.
 - A print layout that puts each tab on its own pages.
 - Installable as an app on phones and computers, and usable offline.
@@ -145,6 +146,7 @@ repository and open `index.html`; no internet connection or server is needed.
 ## Credits
 
 - **Charts:** drawn with d3 (ISC licence, see `assets/d3-LICENSE.txt`).
+- **Font:** Sofia Sans (SIL Open Font License, see `assets/site/fonts/OFL.txt`).
 - **Irradiance and weather data:** from Open-Meteo (CC BY 4.0), with satellite data from EUMETSAT and reanalysis from
   Copernicus ERA5.
 - **Plant power:** simulated with pvlib.
