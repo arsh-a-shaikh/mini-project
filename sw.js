@@ -1,5 +1,5 @@
 // Offline cache for the installed dashboard app (built by scripts/07_build_standalone_dashboard.py).
-const CACHE = "solar-dash-dbded207f556";
+const CACHE = "solar-dash-4703ae8510a1";
 const FILES = [
  "./",
  "assets/app.js",
@@ -49,11 +49,13 @@ self.addEventListener('activate', (e) => {
     .then((keys) => Promise.all(keys.filter((k) => k.startsWith('solar-dash-') && k !== CACHE).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
+// network first: online visitors always get the newest version (and the cache is refreshed with it);
+// the saved copy answers only when the network fails, so the installed app still works offline
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  e.respondWith(caches.open(CACHE).then((c) => c.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req).then((res) => {
+  e.respondWith(caches.open(CACHE).then((c) => fetch(req).then((res) => {
     if (res.ok && res.type === 'basic') c.put(req, res.clone());
     return res;
-  }).catch(() => (req.mode === 'navigate' ? c.match('./') : Response.error())))));
+  }).catch(() => c.match(req, { ignoreSearch: true }).then((hit) => hit || (req.mode === 'navigate' ? c.match('./') : Response.error())))));
 });

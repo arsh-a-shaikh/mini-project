@@ -5,11 +5,11 @@
           dash.colors to --pf-c0..7 so every tint below follows the theme and any later look
    TYPE   dashboard sans for text, serif for the big numbers
    LAYOUT sunrise header with the four headline figures, pill tabs, tinted control bars, KPI fields, chart cards */
-.pf { font-family: var(--font-anthropic-sans); color: var(--color-fg); max-width: 1240px; }
+.pf { font-family: var(--font-anthropic-sans); color: var(--color-fg); max-width: 1240px; margin-inline: auto; }
 .pf h1.pf-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: clamp(30px, 4vw, 44px); line-height: 1.08; letter-spacing: -0.02em; margin: 0 0 var(--cds-gap-sm); text-wrap: balance; }
 .pf h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); line-height: 1.25; }
 .pf h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-md) 0 var(--cds-gap-xs); }
-.pf p { max-width: 75ch; margin: 0 0 var(--cds-gap-sm); }
+.pf p { max-width: none; margin: 0 0 var(--cds-gap-sm); }   /* text spans its card, so rows line up edge to edge */
 .pf-lede { color: var(--color-fg-muted); font-size: var(--cds-font-size-body); }
 .pf-take { font-size: var(--cds-font-size-body); }
 .pf-take b, .pf-lede b { font-weight: var(--cds-font-weight-medium); color: var(--color-fg); }
@@ -67,7 +67,7 @@
 .pf a { color: inherit; text-underline-offset: 2px; }
 .pf details { margin-top: var(--cds-gap-sm); }
 .pf summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); min-height: 32px; }
-.pf ol, .pf ul { padding-left: 1.3em; margin: 0 0 var(--cds-gap-sm); max-width: 80ch; }
+.pf ol, .pf ul { padding-left: 1.3em; margin: 0 0 var(--cds-gap-sm); max-width: none; }
 .pf li { margin-bottom: 4px; }
 .pf-err { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-md) 0; }
 @media (max-width: 600px) {

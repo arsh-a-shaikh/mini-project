@@ -41,11 +41,11 @@ html { scroll-behavior: smooth; }
 #dash-root { padding: 20px clamp(16px, 4vw, 48px) 32px; }
 
 /* ---------- dashboard */
-.pf { max-width: 1200px; margin: 0 auto; }
+.pf { max-width: 1320px; margin: 0 auto; }
 .pf h1.pf-title { font-weight: 300; font-size: clamp(36px, 5vw, 60px); line-height: 1.04; letter-spacing: -0.025em; }
 .pf h2 { font-weight: 600; letter-spacing: -0.01em; }
 .pf .pf-hero { background: none; border: 0; border-radius: 0; padding: 8px 0 28px; border-bottom: 1px solid var(--color-border-line); }
-.pf .pf-hero .pf-lede { color: var(--color-fg-muted); opacity: 1; font-size: 17px; line-height: 1.55; }
+.pf .pf-hero .pf-lede { color: var(--color-fg-muted); opacity: 1; font-size: 17px; line-height: 1.55; max-width: none; }
 .pf .pf-stat { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 10px; padding: 14px 16px; }
 .pf .pf-stat > b { font-weight: 300; font-size: clamp(28px, 2.9vw, 38px); letter-spacing: -0.02em; }
 .pf .pf-tabs { background: none; border: 0; border-radius: 0; padding: 0; gap: 8px; margin: 24px 0 16px; }
@@ -104,11 +104,11 @@ html.sa-out .pf { max-width: none; }
 }
 
 /* ---------- install banner and footer */
-.sa-app { max-width: 1200px; margin: 0 auto 16px; border-radius: 10px; }
+.sa-app { max-width: 1320px; margin: 0 auto 16px; border-radius: 10px; }
 html.sa-out .sa-app { margin: 12px; }
 .sa-app-btn { background: var(--site-primary); color: var(--site-on-primary); border-radius: 6px; font-weight: 500; }
 .sa-app-btn:focus-visible, .sa-app-close:focus-visible { outline-color: var(--site-ring); }
-.sa-foot { max-width: 1200px; margin: 32px auto 0; }
+.sa-foot { max-width: 1320px; margin: 32px auto 0; }
 html.sa-out .sa-foot { padding: 0 20px 24px; }
 
 /* ---------- landing page (hidden once signed in, and in the installed app) */
