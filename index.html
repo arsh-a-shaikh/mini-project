@@ -27,6 +27,12 @@
 <button type="button" class="sa-app-btn" id="sa-app-install" hidden>Install app</button>
 <button type="button" class="sa-app-close" id="sa-app-close" aria-label="Hide this message">×</button>
 </div>
+<div class="sa-update" id="sa-update" role="region" aria-label="Update available" hidden>
+<span class="sa-update-text">A new version of the dashboard is available.</span>
+<button type="button" class="sa-update-btn" id="sa-update-reload">Reload</button>
+<button type="button" class="sa-update-later" id="sa-update-later">Later</button>
+</div>
+<p class="sa-sr" id="sa-update-say" role="status" aria-live="polite"></p>
 <div class="sa-landing" id="home">
 <section class="sa-screen" aria-labelledby="sa-brand">
 <h1 class="sa-brand" id="sa-brand">Solar Forecast</h1>

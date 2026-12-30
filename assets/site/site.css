@@ -90,7 +90,7 @@ html.sa-out .pf { max-width: none; }
 .pf .pf-login-intro .pf-lede { margin: auto 0 0; padding-top: 48px; color: #fafafa; opacity: 1; font-size: 19px; line-height: 1.55; max-width: 48ch; }
 .pf .pf-login-roles { margin-top: 16px; color: #d4d4d4; font-size: 15px; }
 .pf .pf-login-roles b { color: #fafafa; }
-.pf .pf-login-card { justify-self: center; align-self: center; width: min(100%, 380px); padding: 48px 24px; gap: 14px;
+.pf .pf-login-card { justify-self: center; align-self: center; box-sizing: border-box; width: min(100%, 428px); padding: 48px 24px; gap: 14px;
   background: none; border: 0; border-radius: 0; box-shadow: none; }
 .pf .pf-login-card h2 { text-align: center; font-size: 26px; font-weight: 600; letter-spacing: -0.015em; }
 .pf .pf-login-card .pf-login-for, .pf .pf-login-demo { text-align: center; }
@@ -108,6 +108,26 @@ html.sa-out .pf { max-width: none; }
 html.sa-out .sa-app { margin: 12px; }
 .sa-app-btn { background: var(--site-primary); color: var(--site-on-primary); border-radius: 6px; font-weight: 500; }
 .sa-app-btn:focus-visible, .sa-app-close:focus-visible { outline-color: var(--site-ring); }
+/* update notice (assets/app.js): a dark pill at the bottom of the screen, light in dark mode */
+.sa-update { position: fixed; z-index: 1000; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box;
+  padding: 8px 8px 8px 18px; border-radius: 12px; background: var(--site-primary); color: var(--site-on-primary);
+  font-family: var(--site-font); font-size: 15px; line-height: 1.35; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); }
+.sa-update[hidden] { display: none; }
+.sa-update-text { flex: 1 1 220px; padding: 4px 4px 4px 0; }
+.sa-update-btn, .sa-update-later { font: inherit; font-weight: 500; min-height: 40px; padding: 6px 16px; border-radius: 8px; cursor: pointer; }
+.sa-update-btn { border: 0; background: var(--site-on-primary); color: var(--site-primary); }
+.sa-update-later { border: 1px solid color-mix(in srgb, var(--site-on-primary) 30%, transparent); background: none; color: inherit; }
+.sa-update-btn:hover { background: color-mix(in srgb, var(--site-on-primary) 88%, var(--site-primary)); }
+.sa-update-later:hover { background: color-mix(in srgb, var(--site-on-primary) 12%, transparent); }
+.sa-update-btn:focus-visible, .sa-update-later:focus-visible { outline: 2px solid var(--site-ring); outline-offset: 2px; }
+.sa-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (max-width: 560px) {
+  .sa-update { left: 12px; right: 12px; transform: none; width: auto; max-width: none; padding: 14px; }
+  .sa-update-text { flex-basis: 100%; padding: 0 0 4px; }
+  .sa-update-btn, .sa-update-later { flex: 1 1 0; }
+}
+@media print { .sa-update { display: none !important; } }
 .sa-foot { max-width: 1320px; margin: 32px auto 0; }
 html.sa-out .sa-foot { padding: 0 20px 24px; }
 

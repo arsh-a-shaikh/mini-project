@@ -23,7 +23,9 @@ no internet connection.
 | Windows, Mac or Linux (Chrome or Edge) | Open the link and click **Install app** on the page, or the install icon at the right of the address bar. |
 
 The first visit saves the whole dashboard on the device (about 12 MB), so later it opens offline. When the
-dashboard is updated, the installed app picks up the new version the next time it is opened online.
+dashboard is updated, the installed app picks up the new version the next time it is opened online. If someone has it
+open when an update is published, a notice at the bottom of the screen offers **Reload** (or **Later**); it appears
+when they come back to the app, when their connection returns, or within 15 minutes.
 
 ---
 
@@ -136,6 +138,7 @@ physics layers: zero at night, never below zero, never above 40 MW or 1.2 times 
 - Light and dark themes, phone-friendly layout.
 - A print layout that puts each tab on its own pages.
 - Installable as an app on phones and computers, and usable offline.
+- A "new version available" notice with a Reload button when an update is published while the app is open.
 
 ## This repository
 

@@ -1,5 +1,5 @@
 // Offline cache for the installed dashboard app (built by scripts/07_build_standalone_dashboard.py).
-const CACHE = "solar-dash-a93ca0fc6edd";
+const CACHE = "solar-dash-a7fe2c0ffc18";
 const FILES = [
  "./",
  "assets/app.js",
@@ -42,19 +42,25 @@ const FILES = [
  "manifest.webmanifest"
 ];
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
     .then((keys) => Promise.all(keys.filter((k) => k.startsWith('solar-dash-') && k !== CACHE).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
+// the page asks which version this offline copy holds, to tell people when a newer one has been published
+self.addEventListener('message', (e) => {
+  const d = e.data || {};
+  if (d.type === 'solar-dash-version?' && e.source) e.source.postMessage({ type: 'solar-dash-version', version: CACHE, why: d.why });
+});
 // network first: online visitors always get the newest version (and the cache is refreshed with it);
-// the saved copy answers only when the network fails, so the installed app still works offline
+// the saved copy answers only when the network fails, so the installed app still works offline.
+// 'no-cache' checks every file with the site, so no file comes from the browser's short-term cache of an older version
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  e.respondWith(caches.open(CACHE).then((c) => fetch(req).then((res) => {
+  e.respondWith(caches.open(CACHE).then((c) => fetch(req, { cache: 'no-cache' }).then((res) => {
     if (res.ok && res.type === 'basic') c.put(req, res.clone());
     return res;
   }).catch(() => c.match(req, { ignoreSearch: true }).then((hit) => hit || (req.mode === 'navigate' ? c.match('./') : Response.error())))));
