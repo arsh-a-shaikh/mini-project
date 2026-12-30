@@ -178,3 +178,16 @@ html.sa-in .sa-landing { display: none; }
   .sa-reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease-out, transform 0.7s ease-out; }
   .sa-reveal.is-in { opacity: 1; transform: none; }
 }
+
+/* ---------- sharing settings across devices (sync.js): admin panel, session-bar badge, note for users */
+.pf .sa-sync { max-width: 760px; margin: 0 0 16px auto; display: flex; flex-direction: column; gap: 12px; }
+.pf .sa-sync h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.pf .sa-sync-steps { margin: 0; padding-left: 1.3em; color: var(--color-fg); font-size: 14px; line-height: 1.55; }
+.pf .sa-sync-steps li { margin-bottom: 4px; }
+.pf .sa-sync-actions { gap: 8px; flex-wrap: wrap; border: 0; padding: 0; background: none; }
+.pf .sa-sync-status { margin: 0; font-size: 14px; color: var(--color-fg-muted); }
+.pf .sa-sync-badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: var(--site-muted-bg); color: var(--color-fg-muted); }
+.pf .sa-sync-badge[data-state="on"] { background: var(--site-primary); color: var(--site-on-primary); }
+.pf .sa-sync-badge[data-state="error"] { background: #b42318; color: #fff; }
+.pf .sa-sync-note { margin: -8px 0 var(--cds-gap-md); }

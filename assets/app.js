@@ -2,7 +2,7 @@
 // with the dashboard open when a newer version has been published.
 (function () {
   // ---------- update notice. VERSION is this page's build; the offline cache (sw.js) reports its own build when asked.
-  var VERSION = 'solar-dash-10030a4fb198';
+  var VERSION = 'solar-dash-e30f71a347f4';
   var upd = document.getElementById('sa-update'), say = document.getElementById('sa-update-say');
   var older = {}, shown = '', dismissed = '';
   var showUpdate = function (v) {

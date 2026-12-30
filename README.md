@@ -29,6 +29,25 @@ when they come back to the app, when their connection returns, or within 15 minu
 
 ---
 
+### Share the admin's settings with every device
+
+The settings are kept in `data/shared-settings.json` in this repository. Every device reads that file when the app
+opens, when it comes back on screen and every minute while it is open, so users always see the admin's settings.
+To let an admin device write the file, set up sharing once on that device:
+
+1. On GitHub, open **Settings → Developer settings → Personal access tokens → Fine-grained tokens** and choose
+   **Generate new token**.
+2. Under **Repository access**, choose **Only select repositories** and pick **mini-project**.
+3. Under **Permissions → Repository permissions**, set **Contents** to **Read and write**, then generate the token.
+4. In the app, sign in as admin, choose **Share settings**, paste the token and choose **Save and share now**.
+
+The token stays in that browser only. From then on, a few seconds after the admin changes a setting, the app saves it
+to this repository, GitHub Pages republishes the site, and other devices show the change within about two minutes.
+On an admin device without a token, changes stay on that device. Every change is a commit to this repository, so
+the history shows what was changed and when.
+
+---
+
 ## Problem statement
 
 A solar plant's output can rise or fall by megawatts within minutes as clouds pass. Grid operators and plant owners
@@ -97,6 +116,8 @@ physics layers: zero at night, never below zero, never above 40 MW or 1.2 times 
   plants and sees the settings the admin chose on that device.
 - "Keep me signed in on this device" (on by default) remembers the login for 30 days, until sign-out, or until that
   login's username or password is changed.
+- **Share settings** (admin): the admin's period, consumption settings and day are shared with every phone and
+  computer using the app (see below). The plant each person views stays their own choice.
 - "Change username or password", saved in the browser with the password hashed.
 - A Show/Hide button on every password box, at sign-in and when changing the password.
 - A reset to the default accounts on the sign-in screen.

@@ -107,9 +107,29 @@
   <div class="pf-session" id="session-bar">
     <span data-signed-in="admin" hidden>Signed in as <b>admin</b>: all tabs</span>
     <span data-signed-in="user" hidden>Signed in as <b>user</b>: view only</span>
+    <button class="pf-btn pf-admin-only" type="button" id="sa-sync-open">Share settings <span class="sa-sync-badge" id="sa-sync-badge" data-state="off">off</span></button>
     <button class="pf-btn pf-admin-only" type="button" id="pf-account-open">Change username or password</button>
     <button class="pf-btn" type="button" id="pf-signout">Sign out</button>
   </div>
+  <section class="pf-card sa-sync pf-admin-only" id="sa-sync" aria-labelledby="sa-sync-title" hidden>
+  <h2 id="sa-sync-title">Share settings with every device</h2>
+  <p class="pf-note">When sharing is on, the period, consumption settings and day you choose here are saved to the GitHub repository that hosts this app, and every phone and computer using the app shows them within about two minutes. The plant each person views stays their own choice. Sharing needs a GitHub access token that can edit only this repository; it is kept on this device only.</p>
+  <ol class="sa-sync-steps">
+    <li>On GitHub, open <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens</b> and choose <b>Generate new token</b>.</li>
+    <li>Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <b>mini-project</b>.</li>
+    <li>Under <b>Permissions → Repository permissions</b>, set <b>Contents</b> to <b>Read and write</b>. Generate the token, copy it and paste it below.</li>
+  </ol>
+  <label class="pf-field" for="sa-sync-token">GitHub access token
+    <input class="pf-input" id="sa-sync-token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="github_pat_…">
+  </label>
+  <div class="pf-bar sa-sync-actions">
+    <button class="pf-btn pf-btn-main" type="button" id="sa-sync-save">Save and share now</button>
+    <button class="pf-btn" type="button" id="sa-sync-useshared" hidden>Use the shared settings</button>
+    <button class="pf-btn" type="button" id="sa-sync-remove" hidden>Turn off on this device</button>
+    <button class="pf-btn" type="button" id="sa-sync-close">Close</button>
+  </div>
+  <p class="sa-sync-status" id="sa-sync-status" role="status" aria-live="polite"></p>
+</section>
   <section class="pf-card pf-account" id="account" aria-labelledby="account-title" hidden>
     <h2 id="account-title">Change username or password</h2>
     <p class="pf-note">Saved in this browser only, with the password kept as a salted hash, never as text. This is still a demo sign-in: it chooses which tabs show and doesn't protect the data, so don't reuse a real password.</p>
@@ -227,6 +247,7 @@
       <button type="button" class="pf-btn" id="pf-ereset">Reset settings</button>
     </div>
     <p class="pf-note pf-user-only pf-admin-set" data-draw="e-settings">—</p>
+    <p class="pf-note pf-user-only sa-sync-note" id="sa-sync-note" hidden></p>
 
     <div class="pf-kpis pf-kpis3" id="energy-kpis">
       <div class="pf-kpi" id="kpi-e-produced">
@@ -692,6 +713,7 @@ Settings you change are remembered in this browser.</p>
 <script src="assets/pf-published.js"></script>
 <script src="assets/pf-login.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/site/sync.js"></script>
 <script src="assets/site/landing.js"></script>
 </body>
 </html>

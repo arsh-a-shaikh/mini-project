@@ -1,0 +1,11 @@
+{
+ "note": "Dashboard settings shared with every device. These are the defaults; the admin replaces them from the app (Share settings).",
+ "settings": {
+  "period": "all",
+  "base_kw": 50,
+  "aux_pct": 0.5,
+  "load_mw": 0,
+  "load_when": "all",
+  "day": "2026-04-03"
+ }
+}
