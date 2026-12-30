@@ -1,7 +1,7 @@
 {
  "id": "./",
- "name": "Physics-Integrated Solar Forecasting",
- "short_name": "Solar Forecast",
+ "name": "Solar Buddy",
+ "short_name": "Solar Buddy",
  "description": "Physics-integrated 15-minute solar power forecasts for three simulated 40 MW plants in India: plant energy, model accuracy, published models, forecast results and significance tests.",
  "start_url": "./",
  "scope": "./",

@@ -1,4 +1,6 @@
-# Physics-Integrated Solar Forecasting
+# Solar Buddy
+
+Physics-integrated solar power forecasting for India.
 
 **Open the dashboard: https://arsh-a-shaikh.github.io/mini-project/**
 
