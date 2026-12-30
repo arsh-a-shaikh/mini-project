@@ -92,6 +92,7 @@ physics layers: zero at night, never below zero, never above 40 MW or 1.2 times 
 **Sign-in**
 - Admin and user logins; the user view shows only Plant energy and Forecast results.
 - "Change username or password", saved in the browser with the password hashed.
+- A Show/Hide button on every password box, at sign-in and when changing the password.
 - A reset to the default accounts on the sign-in screen.
 - This is a demo sign-in: it chooses which tabs show, and does not protect the data, which is public in this
   repository.
