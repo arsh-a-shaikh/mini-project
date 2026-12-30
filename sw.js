@@ -1,5 +1,5 @@
 // Offline cache for the installed dashboard app (built by scripts/07_build_standalone_dashboard.py).
-const CACHE = "solar-dash-4703ae8510a1";
+const CACHE = "solar-dash-a93ca0fc6edd";
 const FILES = [
  "./",
  "assets/app.js",

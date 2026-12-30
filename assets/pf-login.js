@@ -3,7 +3,7 @@
   // read every dataset. Admin sees every tab; user sees Plant energy and Forecast results.
   // Changed usernames and passwords are kept in this browser only (localStorage), the password as a salted SHA-256
   // hash. "Reset to the default accounts" on the sign-in screen removes them.
-  // Outside a drawing this script only listens and sets hidden, class, value and disabled, as the page's rule requires.
+  // Outside a drawing this script only listens and sets hidden, class, value, disabled and aria-*, as the page's rule requires.
   const DEFAULTS = { admin: { name: 'admin', pass: 'solar-admin' }, user: { name: 'user', pass: 'solar-user' } };
   const USER_TABS = ['energy', 'results'];
   const KEY = 'pf-demo-role', ACC_KEY = 'pf-demo-accounts';
@@ -32,6 +32,33 @@
     return pass === DEFAULTS[role].pass;
   };
   let current = null;   // the role signed in now
+
+  // ---------- show or hide a password. Each password box has a plain-text twin; the button swaps which one shows
+  // and copies the value across, so only hidden, value and aria-* change. The password box is the one read.
+  const passPairs = [];
+  for (const btn of q('[data-pass-for]')) {
+    const id = btn.dataset.passFor;
+    const masked = document.getElementById(id), plain = document.getElementById(id + '-plain');
+    if (!masked || !plain) continue;
+    const setShown = (on, focus) => {
+      const from = on ? masked : plain, to = on ? plain : masked;
+      to.value = from.value;
+      from.hidden = true; to.hidden = false;
+      btn.setAttribute('aria-pressed', String(on));
+      btn.setAttribute('aria-label', on ? 'Hide password' : 'Show password');
+      for (const el of btn.querySelectorAll('.pf-eye, .pf-pass-show')) el.toggleAttribute('hidden', on);
+      for (const el of btn.querySelectorAll('.pf-eye-off, .pf-pass-hide')) el.toggleAttribute('hidden', !on);
+      if (focus) { to.focus(); try { to.setSelectionRange(to.value.length, to.value.length); } catch (e) { /* not a text box */ } }
+    };
+    btn.addEventListener('click', () => setShown(btn.getAttribute('aria-pressed') !== 'true', true));
+    masked.addEventListener('input', () => { plain.value = masked.value; });
+    plain.addEventListener('input', () => { masked.value = plain.value; });
+    passPairs.push({ id, masked, plain, setShown });
+  }
+  // empty the given password boxes and hide what they held again
+  const clearPass = (...ids) => {
+    for (const p of passPairs) if (ids.includes(p.id)) { p.masked.value = ''; p.plain.value = ''; p.setShown(false, false); }
+  };
 
   // ---------- sign-in screen
   const pick = () => { const r = q('input[name="pf-role-pick"]').find((i) => i.checked); return r ? r.value : 'admin'; };
@@ -67,7 +94,7 @@
     closeAccount();
     show('#pf-app', false);
     show('#login', true);
-    for (const el of q('#pf-login-pass')) el.value = '';
+    clearPass('pf-login-pass');
     loginMsg(null);
     syncChangedNote();
     session.set(null);
@@ -80,7 +107,7 @@
       const role = pick(), name = val('#pf-login-name'), pass = val('#pf-login-pass');
       for (const b of q('#pf-login-go')) b.disabled = true;
       try {
-        if (await check(role, name, pass)) { loginMsg(null); for (const el of q('#pf-login-pass')) el.value = ''; enter(role); return; }
+        if (await check(role, name, pass)) { loginMsg(null); clearPass('pf-login-pass'); enter(role); return; }
         loginMsg((await check(role === 'admin' ? 'user' : 'admin', name, pass)) ? 'err-other' : 'err-wrong');
       } finally { for (const b of q('#pf-login-go')) b.disabled = false; }
     });
@@ -105,14 +132,14 @@
     show('#account', true);
     show('#acc-choose', current === 'admin');
     for (const i of q('#pf-acc-role-admin')) i.checked = true;
-    for (const el of q('#pf-acc-cur, #pf-acc-new, #pf-acc-new2')) el.value = '';
+    clearPass('pf-acc-cur', 'pf-acc-new', 'pf-acc-new2');
     accMsg(null);
     syncAcc();
     for (const el of q('#pf-acc-cur')) el.focus();
   };
   function closeAccount() {
     show('#account', false);
-    for (const el of q('#pf-acc-cur, #pf-acc-new, #pf-acc-new2')) el.value = '';
+    clearPass('pf-acc-cur', 'pf-acc-new', 'pf-acc-new2');
   }
 
   for (const f of q('#account-form')) {
@@ -137,14 +164,14 @@
       else { const salt = newSalt(); entry = { name, salt, hash: await sha256(salt + ':' + DEFAULTS[role].pass) }; }
       all[role] = entry;
       if (!saved.set(all)) return accMsg('acc-err-store');
-      for (const el of q('#pf-acc-cur, #pf-acc-new, #pf-acc-new2')) el.value = '';
+      clearPass('pf-acc-cur', 'pf-acc-new', 'pf-acc-new2');
       accMsg(role === 'admin' ? 'acc-ok-admin' : 'acc-ok-user');
     });
   }
   for (const i of q('input[name="pf-role-pick"]')) i.addEventListener('change', () => { syncPick(); loginMsg(null); });
   for (const i of q('input[name="pf-acc-role"]')) i.addEventListener('change', () => { syncAcc(); accMsg(null); });
-  for (const i of q('#pf-login-name, #pf-login-pass')) i.addEventListener('input', () => loginMsg(null));
-  for (const i of q('#pf-acc-cur, #pf-acc-name, #pf-acc-new, #pf-acc-new2')) i.addEventListener('input', () => accMsg(null));
+  for (const i of q('#pf-login-name, #pf-login-pass, #pf-login-pass-plain')) i.addEventListener('input', () => loginMsg(null));
+  for (const i of q('#pf-acc-cur, #pf-acc-name, #pf-acc-new, #pf-acc-new2, #pf-acc-cur-plain, #pf-acc-new-plain, #pf-acc-new2-plain')) i.addEventListener('input', () => accMsg(null));
   for (const b of q('#pf-signout')) b.addEventListener('click', leave);
   for (const b of q('#pf-account-open')) b.addEventListener('click', openAccount);
   for (const b of q('#pf-acc-cancel')) b.addEventListener('click', closeAccount);

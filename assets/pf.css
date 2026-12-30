@@ -142,7 +142,7 @@
 .pf-seg label:has(input:focus-visible) { outline: 2px solid var(--pf-sun); outline-offset: 2px; }
 .pf-login-for { margin: 0; }
 .pf-field { display: flex; flex-direction: column; gap: 6px; font-size: var(--cds-font-size-caption); color: var(--color-fg); }
-.pf-input { font: inherit; font-size: 16px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); }
+.pf-input { box-sizing: border-box; font: inherit; font-size: 16px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); }
 .pf-input:focus-visible { outline: 2px solid var(--pf-sun); outline-offset: 1px; }
 .pf-btn.pf-btn-main { min-height: 46px; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
 .pf-btn.pf-btn-main:hover { background: color-mix(in srgb, var(--color-fg) 86%, var(--pf-sun)); }
@@ -157,6 +157,14 @@
 @media print {
   .pf-session { display: none; }
 }
+
+/* ---------- show or hide a password (pf-login.js swaps each box with its plain-text twin) */
+.pf-pass { position: relative; display: block; }
+.pf-pass .pf-input { display: block; width: 100%; padding-right: 86px; }
+.pf-pass-btn { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px; border: 0; border-radius: calc(var(--cds-radius) - 2px); background: none; color: var(--color-fg-muted); font: inherit; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); cursor: pointer; }
+.pf-pass-btn:hover { color: var(--color-fg); background: color-mix(in srgb, var(--color-fg) 7%, transparent); }
+.pf-pass-btn:focus-visible { outline: 2px solid var(--pf-sun); outline-offset: 1px; }
+.pf-pass-btn svg { width: 18px; height: 18px; flex: none; }
 
 /* ---------- change username or password (pf-login.js) */
 .pf-account { max-width: 760px; margin-left: auto; }

@@ -54,7 +54,7 @@ html { scroll-behavior: smooth; }
 .pf .pf-tab:hover { color: var(--color-fg); background: color-mix(in srgb, var(--color-fg) 9%, var(--color-bg)); }
 .pf .pf-tab[aria-selected="true"] { color: var(--site-on-primary); background: var(--site-primary); box-shadow: none; font-weight: 500; }
 .pf .pf-tab:focus-visible, .pf select:focus-visible, .pf .pf-num:focus-visible, .pf .pf-btn:focus-visible,
-.pf .pf-input:focus-visible, .pf .pf-linkbtn:focus-visible { outline: 2px solid var(--site-ring); outline-offset: 2px; }
+.pf .pf-input:focus-visible, .pf .pf-linkbtn:focus-visible, .pf .pf-pass-btn:focus-visible { outline: 2px solid var(--site-ring); outline-offset: 2px; }
 .pf .pf-bar { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 10px; }
 .pf .pf-bar label { color: var(--color-fg-muted); }
 .pf .pf-kpi { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 10px; }

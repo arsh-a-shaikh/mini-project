@@ -81,7 +81,11 @@
         <input class="pf-input" id="pf-login-name" type="text" autocomplete="username" autocapitalize="none" spellcheck="false">
       </label>
       <label class="pf-field" for="pf-login-pass">Password
-        <input class="pf-input" id="pf-login-pass" type="password" autocomplete="current-password">
+        <span class="pf-pass">
+          <input class="pf-input" id="pf-login-pass" type="password" autocomplete="current-password">
+          <input class="pf-input" id="pf-login-pass-plain" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Password" hidden>
+          <button class="pf-pass-btn" type="button" data-pass-for="pf-login-pass" aria-pressed="false" aria-label="Show password"><svg class="pf-eye" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><svg class="pf-eye-off" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 4l16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="pf-pass-show">Show</span><span class="pf-pass-hide" hidden>Hide</span></button>
+        </span>
       </label>
       <p class="pf-login-err" id="err-wrong" role="alert" hidden>That username and password don't match this login. Check them and try again.</p>
       <p class="pf-login-err" id="err-other" role="alert" hidden>Those are the details for the other login. Switch the option above, then sign in again.</p>
@@ -113,16 +117,28 @@
       <p class="pf-note pf-acc-for" data-acc-for="user" hidden>Changing the user login. Confirm with the password you signed in with.</p>
       <div class="pf-acc-grid">
         <label class="pf-field" for="pf-acc-cur">Your current password
-          <input class="pf-input" id="pf-acc-cur" type="password" autocomplete="current-password">
+          <span class="pf-pass">
+            <input class="pf-input" id="pf-acc-cur" type="password" autocomplete="current-password">
+            <input class="pf-input" id="pf-acc-cur-plain" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Your current password" hidden>
+            <button class="pf-pass-btn" type="button" data-pass-for="pf-acc-cur" aria-pressed="false" aria-label="Show password"><svg class="pf-eye" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><svg class="pf-eye-off" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 4l16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="pf-pass-show">Show</span><span class="pf-pass-hide" hidden>Hide</span></button>
+          </span>
         </label>
         <label class="pf-field" for="pf-acc-name">Username
           <input class="pf-input" id="pf-acc-name" type="text" autocomplete="username" autocapitalize="none" spellcheck="false">
         </label>
         <label class="pf-field" for="pf-acc-new">New password (leave empty to keep it)
-          <input class="pf-input" id="pf-acc-new" type="password" autocomplete="new-password">
+          <span class="pf-pass">
+            <input class="pf-input" id="pf-acc-new" type="password" autocomplete="new-password">
+            <input class="pf-input" id="pf-acc-new-plain" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="New password" hidden>
+            <button class="pf-pass-btn" type="button" data-pass-for="pf-acc-new" aria-pressed="false" aria-label="Show password"><svg class="pf-eye" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><svg class="pf-eye-off" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 4l16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="pf-pass-show">Show</span><span class="pf-pass-hide" hidden>Hide</span></button>
+          </span>
         </label>
         <label class="pf-field" for="pf-acc-new2">Repeat the new password
-          <input class="pf-input" id="pf-acc-new2" type="password" autocomplete="new-password">
+          <span class="pf-pass">
+            <input class="pf-input" id="pf-acc-new2" type="password" autocomplete="new-password">
+            <input class="pf-input" id="pf-acc-new2-plain" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Repeat the new password" hidden>
+            <button class="pf-pass-btn" type="button" data-pass-for="pf-acc-new2" aria-pressed="false" aria-label="Show password"><svg class="pf-eye" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><svg class="pf-eye-off" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 4l16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="pf-pass-show">Show</span><span class="pf-pass-hide" hidden>Hide</span></button>
+          </span>
         </label>
       </div>
       <p class="pf-acc-msg pf-msg-bad" id="acc-err-cur" role="alert" hidden>Your current password is wrong.</p>
