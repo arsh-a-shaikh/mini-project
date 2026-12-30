@@ -82,7 +82,7 @@
         <label><input type="radio" name="pf-role-pick" id="pf-role-user" value="user">User login</label>
       </div>
       <p class="pf-note pf-login-for" data-for-role="admin">Opens the full dashboard.</p>
-      <p class="pf-note pf-login-for" data-for-role="user" hidden>Opens Plant energy and Forecast results.</p>
+      <p class="pf-note pf-login-for" data-for-role="user" hidden>View only: Plant energy and Forecast results, with the settings chosen by the admin.</p>
       <label class="pf-field" for="pf-login-name">Username
         <input class="pf-input" id="pf-login-name" type="text" autocomplete="username" autocapitalize="none" spellcheck="false">
       </label>
@@ -95,6 +95,7 @@
       </label>
       <p class="pf-login-err" id="err-wrong" role="alert" hidden>That username and password don't match this login. Check them and try again.</p>
       <p class="pf-login-err" id="err-other" role="alert" hidden>Those are the details for the other login. Switch the option above, then sign in again.</p>
+      <label class="pf-check" for="pf-login-remember"><input type="checkbox" id="pf-login-remember" checked> Keep me signed in on this device</label>
       <button class="pf-btn pf-btn-main" type="submit" id="pf-login-go">Sign in</button>
       <p class="pf-login-ok" id="login-reset-ok" role="status" hidden>Sign-in details are back to the default accounts in this browser.</p>
       <p class="pf-login-demo">Default demo accounts: <b>admin</b> / <b>solar-admin</b> and <b>user</b> / <b>solar-user</b>. This screen only chooses which tabs show. It does not protect the data: anyone who can open this dashboard can read all of it.</p>
@@ -105,8 +106,8 @@
   <div class="pf-app" id="pf-app" hidden>
   <div class="pf-session" id="session-bar">
     <span data-signed-in="admin" hidden>Signed in as <b>admin</b>: all tabs</span>
-    <span data-signed-in="user" hidden>Signed in as <b>user</b>: Plant energy and Forecast results</span>
-    <button class="pf-btn" type="button" id="pf-account-open">Change username or password</button>
+    <span data-signed-in="user" hidden>Signed in as <b>user</b>: view only</span>
+    <button class="pf-btn pf-admin-only" type="button" id="pf-account-open">Change username or password</button>
     <button class="pf-btn" type="button" id="pf-signout">Sign out</button>
   </div>
   <section class="pf-card pf-account" id="account" aria-labelledby="account-title" hidden>
@@ -165,7 +166,7 @@
   <header id="summary" class="pf-hero">
     <div class="pf-hero-text">
       <h1 class="pf-title">Physics-integrated solar forecasting</h1>
-      <p class="pf-lede">Three simulated 40 MW solar plants in India: what they produce, what they lose to clouds, haze, dust, dew and heat, what they consume, and how well a physics-integrated model forecasts their power 15 minutes ahead. Change the plant, period and consumption settings to explore.</p>
+      <p class="pf-lede">Three simulated 40 MW solar plants in India: what they produce, what they lose to clouds, haze, dust, dew and heat, what they consume, and how well a physics-integrated model forecasts their power 15 minutes ahead. <span class="pf-admin-only">Change the plant, period and consumption settings to explore.</span><span class="pf-user-only">Switch between the plants to explore.</span></p>
     </div>
     <div class="pf-stats" id="hero-stats">
       <div class="pf-stat" id="hero-skill"><b class="dash-skeleton" data-draw="k-skill" data-source="metrics" data-field="skill_sp_pct" data-where="site=all&amp;model=Physics hybrid (ours)">—</b><span>skill against smart persistence, 15 minutes ahead</span></div>
@@ -199,7 +200,7 @@
   </div>
 
   <section class="pf-sec" id="energy">
-    <div class="pf-bar pf-ebar" role="group" aria-label="Energy settings">
+    <div class="pf-bar pf-ebar pf-admin-only" role="group" aria-label="Energy settings">
       <label for="pf-period">Period
         <select class="dash-select" id="pf-period">
           <option value="all">Jan 2025 – Nov 2026</option>
@@ -225,6 +226,7 @@
       </label>
       <button type="button" class="pf-btn" id="pf-ereset">Reset settings</button>
     </div>
+    <p class="pf-note pf-user-only pf-admin-set" data-draw="e-settings">—</p>
 
     <div class="pf-kpis pf-kpis3" id="energy-kpis">
       <div class="pf-kpi" id="kpi-e-produced">
@@ -258,7 +260,7 @@
         <div class="pf-kpi-s"><b data-draw="e-dustdew-pct" data-source="energy_sel" data-field="dust_dew_pct" data-row="0">—</b>% of the clean-sky potential</div>
       </div>
     </div>
-    <p class="pf-note" id="energy-note">Production counts only the 15-minute steps with satellite data; <b data-draw="e-missing" data-source="energy_sel" data-field="missing_pct" data-row="0">—</b>% of daylight steps are missing in this period. Consumption is an assumption you set above: each plant's base load (transformers, monitoring, lighting, security) for 24 hours a day, auxiliaries (inverter cooling, station services) as a share of output, and an optional local load: set one to see how much of a town's or factory's demand the plants cover. A plant cannot produce at night; forecast figures cover January to November 2026.</p>
+    <p class="pf-note" id="energy-note">Production counts only the 15-minute steps with satellite data; <b data-draw="e-missing" data-source="energy_sel" data-field="missing_pct" data-row="0">—</b>% of daylight steps are missing in this period. <span class="pf-admin-only">Consumption is an assumption you set above:</span><span class="pf-user-only">Consumption is an assumption set by the admin:</span> each plant's base load (transformers, monitoring, lighting, security) for 24 hours a day, auxiliaries (inverter cooling, station services) as a share of output, and an optional local load, which shows how much of a town's or factory's demand the plants cover. A plant cannot produce at night; forecast figures cover January to November 2026.</p>
 
     <div class="pf-card" id="wf-card">
       <h2><span data-draw="e-acpct" data-source="energy_sel" data-field="ac_pct" data-row="0">—</span>% of the clean-sky potential reaches the plant's AC output</h2>
@@ -267,12 +269,13 @@
     </div>
     <div class="pf-card" id="balance-card">
       <h2>Production, consumption and what remains</h2>
-      <p class="pf-note">By month, or by day when one month is chosen. Click a month to open it; click a day in 2026 to show it in the chart below.</p>
+      <p class="pf-note">By month, or by day when one month is chosen.<span class="pf-admin-only"> Click a month to open it; click a day in 2026 to show it in the chart below.</span></p>
       <div class="pf-fig dash-skeleton" data-draw="e-balance" data-source="energy_series"></div>
     </div>
     <div class="pf-card" id="day-card">
       <h2>Forecast power before and after the physics laws</h2>
-      <div class="pf-bar"><label for="pf-eday">Day <input class="pf-num" id="pf-eday" type="date" min="2026-01-01" max="2026-11-30"></label></div>
+      <div class="pf-bar pf-admin-only"><label for="pf-eday">Day <input class="pf-num" id="pf-eday" type="date" min="2026-01-01" max="2026-11-30"></label></div>
+      <p class="pf-note pf-user-only">Day chosen by the admin: <b data-draw="e-dayname">—</b></p>
       <p class="pf-note">Before: our network (55 inputs, 64-32 hidden units, 10-member ensemble) trained without physics layers. After: its forecast passed through the physics laws: zero at night, never below zero, never above 40 MW or 1.2 × the clear-sky power. Grey bands are night. Each value is the forecast made 15 minutes earlier; consumption uses the settings above. The strip underneath shows how much the laws changed each forecast; hover a bar for the reason.</p>
       <div class="pf-fig dash-skeleton" data-draw="e-day" data-source="steps_bhadla_rj steps_pavagada_ka steps_rewa_mp"></div>
     </div>

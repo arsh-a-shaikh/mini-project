@@ -7,7 +7,7 @@ It opens directly in any browser, on a computer or a phone. Sign in with a demo 
 | Login | Username | Password | Opens |
 |---|---|---|---|
 | Admin | `admin` | `solar-admin` | Every tab |
-| User | `user` | `solar-user` | Plant energy and Forecast results |
+| User | `user` | `solar-user` | Plant energy and Forecast results, view only |
 
 The same dashboard is also on claude.ai, for viewers signed in to claude.ai: https://claude.ai/artifact/R1QkKqe3VPEHiFGgx5ZRsU
 
@@ -92,7 +92,11 @@ physics layers: zero at night, never below zero, never above 40 MW or 1.2 times 
 ## Dashboard features
 
 **Sign-in**
-- Admin and user logins; the user view shows only Plant energy and Forecast results.
+- Admin and user logins. The admin sees every tab and sets the period, base load, auxiliaries, local load and the
+  day shown. The user view is view only: Plant energy and Forecast results, where the user can switch between the
+  plants and sees the settings the admin chose on that device.
+- "Keep me signed in on this device" (on by default) remembers the login for 30 days, until sign-out, or until that
+  login's username or password is changed.
 - "Change username or password", saved in the browser with the password hashed.
 - A Show/Hide button on every password box, at sign-in and when changing the password.
 - A reset to the default accounts on the sign-in screen.

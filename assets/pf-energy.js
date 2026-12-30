@@ -5,6 +5,8 @@
   const D = (id) => dash.data(id);
   const DEFAULTS = { site: 'all', period: 'all', day: '2026-04-03', base_kw: 50, aux_pct: 0.5, load_mw: 0, load_when: 'all' };
   const P = () => Object.assign({}, DEFAULTS, dash.params());
+  // the user login is view-only (pf-login.js marks #pf-app): only the admin changes settings, and the user sees them
+  const canEdit = () => !document.querySelector('.pf #pf-app.pf-role-user');
   const LOSSES = [
     ['loss_clouds_mwh', 'Clouds', 'Clouds'],
     ['loss_haze_mwh', 'Haze, airborne dust, mist and fog', 'Haze and mist'],
@@ -188,17 +190,17 @@
     const tip = PF.tip(el);
     rows.forEach((r, i) => {
       const cons = Math.min(r.consumed_mwh, r.produced_mwh), rem = Math.max(0, r.remaining_mwh), sh = short(r);
-      const g = svg.append('g').style('cursor', 'pointer');
+      const g = svg.append('g').attr('class', 'pf-clickable');
       g.append('rect').attr('x', x(r.key)).attr('width', x.bandwidth()).attr('y', y(cons)).attr('height', Math.max(0, y(0) - y(cons))).attr('fill', cCons);
       g.append('rect').attr('x', x(r.key)).attr('width', x.bandwidth()).attr('y', y(cons + rem)).attr('height', Math.max(0, y(cons) - y(cons + rem))).attr('fill', cRem);
       if (sh > 0) g.append('rect').attr('x', x(r.key)).attr('width', x.bandwidth()).attr('y', y(0)).attr('height', Math.max(0, y(-sh) - y(0))).attr('fill', cShort).attr('fill-opacity', 0.6);
       if (i % every === 0) svg.append('text').attr('x', x(r.key) + x.bandwidth() / 2).attr('y', H - m.b + 16).attr('text-anchor', 'middle').text(lab(r.key));
       g.append('rect').attr('x', x(r.key) - x.step() * x.paddingInner() / 2).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b).attr('fill', 'transparent')
         .on('pointermove', (ev) => { const [px, py] = d3.pointer(ev); tip.show(px, py, byDay ? d3.utcFormat('%-d %B %Y')(d3.utcParse('%Y-%m-%d')(r.key)) : d3.utcFormat('%B %Y')(d3.utcParse('%Y-%m')(r.key)),
-          [['Produced', mwh(r.produced_mwh) + ' MWh'], ['Consumed', mwh(r.consumed_mwh) + ' MWh'], ['Remaining', mwh(r.remaining_mwh) + ' MWh'],
-            [byDay ? 'Click to show this day below' : 'Click to open this month', '']]); })
+          [['Produced', mwh(r.produced_mwh) + ' MWh'], ['Consumed', mwh(r.consumed_mwh) + ' MWh'], ['Remaining', mwh(r.remaining_mwh) + ' MWh']]
+            .concat(canEdit() ? [[byDay ? 'Click to show this day below' : 'Click to open this month', '']] : [])); })
         .on('pointerleave', () => tip.hide())
-        .on('click', () => { if (byDay) { if (r.key >= '2026-01-01' && r.key <= '2026-11-30') dash.setParams({ day: r.key }); } else dash.setParams({ period: r.key, ...(r.key.startsWith('2026') ? { day: r.key + '-15' } : {}) }); });
+        .on('click', () => { if (!canEdit()) return; if (byDay) { if (r.key >= '2026-01-01' && r.key <= '2026-11-30') dash.setParams({ day: r.key }); } else dash.setParams({ period: r.key, ...(r.key.startsWith('2026') ? { day: r.key + '-15' } : {}) }); });
     });
   });
 
@@ -221,12 +223,12 @@
       const good = Array.from(counts.entries()).filter(([, n]) => n >= 30).map(([d]) => d).sort();
       const near = good.sort((a, b) => Math.abs(Date.parse(a) - Date.parse(p.day)) - Math.abs(Date.parse(b) - Date.parse(p.day))).slice(0, 6).sort();
       if (near.length) {
-        const bar = document.createElement('div'); bar.className = 'pf-bar';
+        const bar = document.createElement('div'); bar.className = 'pf-bar pf-admin-only';
         const lab = document.createElement('span'); lab.className = 'pf-note'; lab.textContent = 'Days with data nearby:'; bar.appendChild(lab);
         for (const d of near) {
           const b = document.createElement('button'); b.type = 'button'; b.className = 'pf-btn';
           b.textContent = d3.utcFormat('%-d %b')(d3.utcParse('%Y-%m-%d')(d));
-          b.addEventListener('click', () => dash.setParams({ day: d }));
+          b.addEventListener('click', () => { if (canEdit()) dash.setParams({ day: d }); });
           bar.appendChild(b);
         }
         el.appendChild(bar);
@@ -324,6 +326,19 @@
       c.svg.append('g').selectAll('rect').data(dew).join('rect').attr('x', (r) => c.x(parse(r.date)) - 1).attr('width', 2)
         .attr('y', c.H - c.m.b - 8).attr('height', 8).attr('fill', 'var(--cds-chart-reference)');
     }
+  });
+
+  // ---------- the settings the admin chose, shown to the view-only user in place of the controls
+  dash.draw('e-settings', (el) => {
+    const p = P();
+    const opt = document.querySelector('.pf #pf-period option[value="' + p.period + '"]');
+    const when = { all: 'all day', day: '06:00–18:00', night: '18:00–06:00' }[p.load_when] || p.load_when;
+    el.textContent = 'Settings chosen by the admin: period ' + (opt ? opt.textContent : p.period) + '; base load ' + PF.f0(p.base_kw) +
+      ' kW per plant; auxiliaries ' + d3.format('.1f')(p.aux_pct) + '% of output; local load ' + d3.format(',.1f')(p.load_mw) + ' MW, ' + when + '.';
+  });
+  dash.draw('e-dayname', (el) => {
+    const d = P().day;
+    el.textContent = /^\d{4}-\d\d-\d\d$/.test(d) ? d3.utcFormat('%-d %B %Y')(d3.utcParse('%Y-%m-%d')(d)) : String(d);
   });
 
   // ---------- controls: listen and set filters only; keep the fields in step with the filters

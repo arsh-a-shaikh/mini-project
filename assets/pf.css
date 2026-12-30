@@ -204,3 +204,12 @@
   .pf h2 { break-after: avoid; }
   .pf #energy { break-before: auto; }   /* the first tab follows the header on page 1 */
 }
+
+/* ---------- roles (pf-login.js sets pf-role-user / pf-role-admin on #pf-app): the user view is read-only except the plant */
+#pf-app.pf-role-user .pf-admin-only { display: none !important; }
+#pf-app:not(.pf-role-user) .pf-user-only { display: none !important; }
+.pf-admin-set { margin: 0 0 var(--cds-gap-md); }
+.pf-clickable { cursor: pointer; }
+#pf-app.pf-role-user .pf-clickable { cursor: default; }
+.pf-check { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: var(--cds-font-size-caption); color: var(--color-fg); cursor: pointer; }
+.pf-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--color-fg); cursor: pointer; }

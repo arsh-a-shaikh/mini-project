@@ -1,19 +1,49 @@
 {
   // Demo sign-in. It chooses which tabs show; it does not protect the data: anyone who can open the dashboard can
-  // read every dataset. Admin sees every tab; user sees Plant energy and Forecast results.
+  // read every dataset. Admin sees every tab and changes the settings; user sees Plant energy and Forecast results,
+  // view-only: the user can switch plants and sees the settings the admin chose on this device.
+  // "Keep me signed in" remembers the login on this device for 30 days (localStorage), until sign-out, or until that
+  // login's username or password is changed.
   // Changed usernames and passwords are kept in this browser only (localStorage), the password as a salted SHA-256
   // hash. "Reset to the default accounts" on the sign-in screen removes them.
   // Outside a drawing this script only listens and sets hidden, class, value, disabled and aria-*, as the page's rule requires.
   const DEFAULTS = { admin: { name: 'admin', pass: 'solar-admin' }, user: { name: 'user', pass: 'solar-user' } };
   const USER_TABS = ['energy', 'results'];
-  const KEY = 'pf-demo-role', ACC_KEY = 'pf-demo-accounts';
+  const KEY = 'pf-demo-role', ACC_KEY = 'pf-demo-accounts', REMEMBER_KEY = 'pf-demo-remember';
+  const REMEMBER_DAYS = 30;
+  // controls only the admin may use (the user keeps the plant selector)
+  const ADMIN_CONTROLS = '.pf-ebar input, .pf-ebar select, .pf-ebar button, #pf-eday, #pf-account-open';
   const NAME_OK = /^[A-Za-z0-9._-]{3,32}$/;
   const q = (sel) => Array.from(document.querySelectorAll('.pf ' + sel));
   const val = (sel) => ((q(sel)[0] || {}).value || '');
   const show = (sel, on) => { for (const el of q(sel)) el.hidden = !on; };
+  // the sign-in for this browser tab (sessionStorage) and, if asked, a remembered sign-in for this device (localStorage).
+  // A remembered sign-in records a fingerprint of the login's current username and password hash, so changing them
+  // ends it; session.get() is only called after saved and DEFAULTS exist.
   const session = {
-    get() { try { return sessionStorage.getItem(KEY); } catch (e) { return null; } },
-    set(v) { try { if (v) sessionStorage.setItem(KEY, v); else sessionStorage.removeItem(KEY); } catch (e) { /* sign-in lasts until reload */ } },
+    get() {
+      try { const r = sessionStorage.getItem(KEY); if (r && DEFAULTS[r]) return r; } catch (e) { /* storage blocked */ }
+      try {
+        const v = JSON.parse(localStorage.getItem(REMEMBER_KEY) || 'null');
+        if (v && DEFAULTS[v.role] && v.until > Date.now() && v.fp === fingerprint(v.role)) return v.role;
+        if (v) localStorage.removeItem(REMEMBER_KEY);
+      } catch (e) { /* storage blocked: sign in each time */ }
+      return null;
+    },
+    set(role, remember) {
+      try { if (role) sessionStorage.setItem(KEY, role); else sessionStorage.removeItem(KEY); } catch (e) { /* sign-in lasts until reload */ }
+      try {
+        if (role && remember) localStorage.setItem(REMEMBER_KEY, JSON.stringify({ role, fp: fingerprint(role), until: Date.now() + REMEMBER_DAYS * 864e5 }));
+        else localStorage.removeItem(REMEMBER_KEY);
+      } catch (e) { /* not remembered */ }
+    },
+    // after the signed-in person changes their own login, keep their remembered sign-in valid
+    refresh(role) {
+      try {
+        const v = JSON.parse(localStorage.getItem(REMEMBER_KEY) || 'null');
+        if (v && v.role === role) localStorage.setItem(REMEMBER_KEY, JSON.stringify(Object.assign(v, { fp: fingerprint(role) })));
+      } catch (e) { /* ignore */ }
+    },
   };
   // accounts changed in this browser: { admin?: {name, salt, hash}, user?: {name, salt, hash} }
   const saved = {
@@ -25,6 +55,7 @@
   const sha256 = async (text) => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
   const newSalt = () => hex(crypto.getRandomValues(new Uint8Array(16)));
   const nameOf = (role) => { const s = saved.get()[role]; return s && s.name ? s.name : DEFAULTS[role].name; };
+  function fingerprint(role) { const s = saved.get()[role]; return s && s.hash ? nameOf(role).toLowerCase() + ':' + s.hash.slice(0, 16) : 'default:' + DEFAULTS[role].name; }
   const check = async (role, name, pass) => {
     if (name.trim().toLowerCase() !== nameOf(role).toLowerCase()) return false;
     const s = saved.get()[role];
@@ -80,6 +111,7 @@
     }
     for (const t of q('.pf-tab')) t.hidden = role === 'user' && !USER_TABS.includes(t.dataset.tab);
     for (const el of q('[data-signed-in]')) el.hidden = el.dataset.signedIn !== role;
+    for (const el of q(ADMIN_CONTROLS)) el.disabled = role === 'user';
     closeAccount();
     // a user must not land on a tab they cannot see (for example from a copied link)
     const cur = q('.pf-tab').find((t) => t.getAttribute('aria-selected') === 'true');
@@ -87,7 +119,6 @@
       const e = q('.pf-tab[data-tab="energy"]')[0];
       if (e) e.click();
     }
-    session.set(role);
   };
   const leave = () => {
     current = null;
@@ -98,6 +129,7 @@
     loginMsg(null);
     syncChangedNote();
     session.set(null);
+    for (const el of q('#pf-login-remember')) el.checked = true;
     for (const el of q('#pf-login-name')) el.focus();
   };
 
@@ -107,7 +139,11 @@
       const role = pick(), name = val('#pf-login-name'), pass = val('#pf-login-pass');
       for (const b of q('#pf-login-go')) b.disabled = true;
       try {
-        if (await check(role, name, pass)) { loginMsg(null); clearPass('pf-login-pass'); enter(role); return; }
+        if (await check(role, name, pass)) {
+          loginMsg(null); clearPass('pf-login-pass');
+          session.set(role, q('#pf-login-remember').some((el) => el.checked));
+          enter(role); return;
+        }
         loginMsg((await check(role === 'admin' ? 'user' : 'admin', name, pass)) ? 'err-other' : 'err-wrong');
       } finally { for (const b of q('#pf-login-go')) b.disabled = false; }
     });
@@ -129,6 +165,7 @@
     for (const lab of q('.pf-acc-seg label')) { const i = lab.querySelector('input'); lab.classList.toggle('is-on', !!(i && i.checked)); }
   };
   const openAccount = () => {
+    if (current !== 'admin') return;   // the user login is view-only
     show('#account', true);
     show('#acc-choose', current === 'admin');
     for (const i of q('#pf-acc-role-admin')) i.checked = true;
@@ -164,6 +201,7 @@
       else { const salt = newSalt(); entry = { name, salt, hash: await sha256(salt + ':' + DEFAULTS[role].pass) }; }
       all[role] = entry;
       if (!saved.set(all)) return accMsg('acc-err-store');
+      if (role === current) session.refresh(role);
       clearPass('pf-acc-cur', 'pf-acc-new', 'pf-acc-new2');
       accMsg(role === 'admin' ? 'acc-ok-admin' : 'acc-ok-user');
     });
