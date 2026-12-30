@@ -1,10 +1,10 @@
 {
  "note": "Dashboard settings shared with every device. Written by the dashboard admin from the app.",
- "updated": "2026-12-30T10:54:41.421Z",
+ "updated": "2026-12-30T10:56:52.476Z",
  "settings": {
   "period": "all",
   "base_kw": 50,
-  "aux_pct": 2,
+  "aux_pct": 0.5,
   "load_mw": 0,
   "load_when": "all",
   "day": "2026-04-03"
