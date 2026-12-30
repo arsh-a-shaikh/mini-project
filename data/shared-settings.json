@@ -1,5 +1,6 @@
 {
- "note": "Dashboard settings shared with every device. These are the defaults; the admin replaces them from the app (Share settings).",
+ "note": "Dashboard settings shared with every device. Written by the dashboard admin from the app.",
+ "updated": "2026-12-30T10:51:24.509Z",
  "settings": {
   "period": "all",
   "base_kw": 50,
